@@ -1,1 +1,16 @@
-local _a={[2753915549]=true,[4442272183]=true,[7449423635]=true}if not _a[game.PlaceId]then warn(string.char(91,68,85,66,79,32,72,85,66,93,32,71,97,109,101,32,107,104,195,180,110,103,32,196,145,198,176,225,187,163,99,32,104,225,187,151,32,116,114,225,187,163,33))return end script_key=string.char(57,55,100,97,52,52,101,48,99,57,101,53,57,102,54,100,99,101,54,102,53,50,99,52,57,98,51,50,48,57,97,49)loadstring(game:HttpGet(string.char(104,116,116,112,115,58,47,47,97,112,105,46,108,117,97,115,101,99,46,111,114,103,47,108,111,97,100,101,114,47,51,101,48,101,50,52,56,53,57,54,100,102)))()
+local SupportedGames = {
+    [2753915549] = true, -- First Sea
+    [4442272183] = true, -- Second Sea
+    [7449423635] = true  -- Third Sea
+}
+
+if not SupportedGames[game.PlaceId] then
+    warn("[DUBO HUB] Game không được hỗ trợ!")
+    return
+end
+
+script_key = "97da44e0c9e59f6dce6f52c49b3209a1"
+
+loadstring(game:HttpGet(
+    "https://api.luasec.org/loader/3e0e248596df"
+))()
