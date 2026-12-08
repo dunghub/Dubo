@@ -1,16 +1,2 @@
-local SupportedGames = {
-    [2753915549] = true, -- First Sea
-    [4442272183] = true, -- Second Sea
-    [7449423635] = true  -- Third Sea
-}
-
-if not SupportedGames[game.PlaceId] then
-    warn("[DUBO HUB] Game không được hỗ trợ!")
-    return
-end
-
 script_key = "97da44e0c9e59f6dce6f52c49b3209a1"
-
-loadstring(game:HttpGet(
-    "https://api.luasec.org/loader/3e0e248596df"
-))()
+loadstring(game:HttpGet("https://api.luasec.org/loader/3e0e248596df"))()
