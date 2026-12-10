@@ -95,12 +95,12 @@ then
 					    Topo = "",
 					    DevicePath = "DUBO/Device.json",
 					    Size = Vector2.new(960, 660),
-					    Accent = Color3.fromRGB(120, 90, 255),
-					    AccentDeep = Color3.fromRGB(35, 20, 80),
-					    Surface = Color3.fromRGB(17, 17, 20),
-					    Black = Color3.fromRGB(6, 6, 7),
+					    Accent = Color3.fromRGB(0, 174, 239),
+					    AccentDeep = Color3.fromRGB(8, 65, 92),
+					    Surface = Color3.fromRGB(35, 39, 42),
+					    Black = Color3.fromRGB(19, 22, 25),
 					    White = Color3.fromRGB(250, 250, 250),
-					    Muted = Color3.fromRGB(165, 165, 172),
+					    Muted = Color3.fromRGB(172, 181, 188),
 					    FrontSign = -1,
 					    SideSign = 1,
 					    NoGethui = false,
@@ -147,9 +147,9 @@ then
 					    SlideTime = 1.05,
 					    SlideDrop = 34,
 					    Looks = {
-					        { Prefix = "TailGlow", Color = Color3.fromRGB(255, 30, 24), Transparency = 0.8 },
+					        { Prefix = "TailGlow", Color = Color3.fromRGB(0, 115, 190), Transparency = 0.8 },
 					        { Prefix = "Glow", Color = Color3.fromRGB(255, 255, 255), Transparency = 0.82 },
-					        { Prefix = "Tail", Color = Color3.fromRGB(255, 46, 38), Transparency = 0 },
+					        { Prefix = "Tail", Color = Color3.fromRGB(0, 174, 239), Transparency = 0 },
 					        { Prefix = "Light", Color = Color3.fromRGB(255, 255, 255), Transparency = 0 },
 					        { Prefix = "Dash", Color = Color3.fromRGB(255, 255, 255), Transparency = 0 },
 					        { Prefix = "Text", Color = Color3.fromRGB(255, 255, 255), Transparency = 0 },
@@ -471,7 +471,7 @@ then
 					        BorderSizePixel = 0,
 					    }, Page)
 
-					    InstanceUtility.Text(Page, '<font color="#EB2828">BEST</font>  ROBLOX SCRIPT IN  <font color="#EB2828">2026</font>', 15, Fonts.Bold, Color3.fromRGB(205, 205, 210), UDim2.fromOffset(110, 230))
+					    InstanceUtility.Text(Page, '<font color="#00AEEF">BEST</font>  ROBLOX SCRIPT IN  <font color="#00AEEF">2026</font>', 15, Fonts.Bold, Color3.fromRGB(205, 205, 210), UDim2.fromOffset(110, 230))
 					    InstanceUtility.Text(Page, "Q U I C K   T A B S", 11, Fonts.Bold, NightZSettings.Muted, UDim2.fromOffset(44, 494))
 
 					    Window.Quick = InstanceUtility.Create("ScrollingFrame", {
@@ -723,7 +723,7 @@ then
 					    local Card = CardUtility.Create(Parent, UDim2.fromOffset(362, 90), UDim2.fromOffset(558, y))
 
 					    CardUtility.Tile(Card, Icon, UDim2.fromOffset(18, 20))
-					    InstanceUtility.Text(Card, Label, 11, NightZSettings.Fonts.Bold, Color3.fromRGB(235, 70, 66), UDim2.fromOffset(86, 22))
+					    InstanceUtility.Text(Card, Label, 11, NightZSettings.Fonts.Bold, Color3.fromRGB(0, 174, 239), UDim2.fromOffset(86, 22))
 					    InstanceUtility.Text(Card, Value, 18, NightZSettings.Fonts.Bold, NightZSettings.White, UDim2.fromOffset(86, 42))
 
 					    return Card
@@ -789,7 +789,7 @@ then
 					    local Card = CardUtility.Create(Page, UDim2.fromOffset(362, 128), UDim2.fromOffset(558, 270))
 
 					    CardUtility.Tile(Card, "crown", UDim2.fromOffset(18, 20))
-					    InstanceUtility.Text(Card, "D U B O  H U B", 11, Fonts.Bold, Color3.fromRGB(235, 70, 66), UDim2.fromOffset(86, 20))
+					    InstanceUtility.Text(Card, "D U B O  H U B", 11, Fonts.Bold, Color3.fromRGB(0, 174, 239), UDim2.fromOffset(86, 20))
 					    InstanceUtility.Text(Card, Subscription.Plan or "Free", 21, Fonts.Bold, NightZSettings.White, UDim2.fromOffset(86, 40))
 					    InstanceUtility.Text(Card, "Expires in " .. left .. " days", 13, Fonts.Medium, Color3.fromRGB(175, 175, 182), UDim2.fromOffset(20, 84))
 
@@ -2228,7 +2228,7 @@ then
 					        ZIndex = 4,
 					    }, Main)
 
-					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 56) }, Window.Dim)
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 18) }, Window.Dim)
 					end
 
 					LanguageUtility.Translate = function(Window: { [string]: any }, Item: Instance)
@@ -2465,7 +2465,7 @@ then
 					        ClipsDescendants = true,
 					    }, Window.Gui)
 
-					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 56) }, Window.Main)
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 18) }, Window.Main)
 					    local MainStroke = InstanceUtility.Create("UIStroke", {
 					        Color = Color3.new(1, 1, 1),
 					        Thickness = 2,
@@ -2494,7 +2494,7 @@ then
 					        Size = UDim2.fromScale(1, 1),
 					        BackgroundTransparency = 1,
 					        Image = NightZSettings.Topo,
-					        ImageColor3 = Color3.fromRGB(255, 120, 120),
+					        ImageColor3 = Color3.fromRGB(0, 174, 239),
 					        ImageTransparency = 1,
 					        ScaleType = Enum.ScaleType.Crop,
 					    }, Window.Main)
@@ -33370,7 +33370,7 @@ then
 
 				Window.Dictionary = {
 					["W E L C O M E   T O"] = "C H À O   M Ừ N G   Đ Ế N",
-					['<font color="#EB2828">BEST</font>  ROBLOX SCRIPT IN  <font color="#EB2828">2026</font>'] = '<font color="#EB2828">SCRIPT</font>  ROBLOX TỐT NHẤT  <font color="#EB2828">2026</font>',
+					['<font color="#00AEEF">BEST</font>  ROBLOX SCRIPT IN  <font color="#00AEEF">2026</font>'] = '<font color="#00AEEF">SCRIPT</font>  ROBLOX TỐT NHẤT  <font color="#00AEEF">2026</font>',
 					["Q U I C K   T A B S"] = "T A B   N H A N H",
 					FARM = "CÀY",
 					["Level, material, mastery"] = "Cấp, nguyên liệu, thông thạo",
