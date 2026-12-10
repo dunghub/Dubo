@@ -65,8 +65,8 @@ then
 			local str = "NightHub/tester-key.txt"
 
 			local AuthUI = {
-				interfaceName = "Night Hub",
-				titleText = "Night Hub",
+				interfaceName = "DUBO HUB",
+				titleText = "DUBO HUB",
 				hintText = "Enter your key to continue",
 				keyInputLabelText = "License key",
 				submitButtonText = "Submit Key",
@@ -2249,25 +2249,2534 @@ then
 				pcall(function()
 					game:GetService("StarterGui"):SetCore(
 						"SendNotification",
-						{ Title = "Night Hub", Text = "Auth Success! Waiting load script...", Duration = 5 }
+						{ Title = "DUBO HUB", Text = "Authorisation successful. Loading...", Duration = 5 }
 					)
 				end)
 
-				local UiLibrary
+				local UiLibrary = (function()
+					local Players: Players = game:GetService("Players")
+					local TweenService: TweenService = game:GetService("TweenService")
+					local RunService: RunService = game:GetService("RunService")
+					local UserInputService: UserInputService = game:GetService("UserInputService")
+					local CoreGui: CoreGui = game:GetService("CoreGui")
+					local InsertService: InsertService = game:GetService("InsertService")
+					local HttpService: HttpService = game:GetService("HttpService")
 
-				local tbl17 = {
-					LibraryUrl = "https://nighthub.site/uilibrary.lua",
-					LibraryFile = "NightZ.lua",
-				}
+					local NightZSettings = {
+					    Logo = "rbxassetid://138189011904433",
+					    Glow = "",
+					    Topo = "",
+					    DevicePath = "DUBO/Device.json",
+					    Size = Vector2.new(960, 660),
+					    Accent = Color3.fromRGB(120, 90, 255),
+					    AccentDeep = Color3.fromRGB(35, 20, 80),
+					    Surface = Color3.fromRGB(17, 17, 20),
+					    Black = Color3.fromRGB(6, 6, 7),
+					    White = Color3.fromRGB(250, 250, 250),
+					    Muted = Color3.fromRGB(165, 165, 172),
+					    FrontSign = -1,
+					    SideSign = 1,
+					    NoGethui = false,
+					    Folder = "DUBO",
+					    ToggleKey = Enum.KeyCode.RightControl,
+					    Icons = {
+					        ["swords"] = "rbxassetid://121269994906309",
+					        ["zap"] = "rbxassetid://92903770725027",
+					        ["eye"] = "rbxassetid://127610307163102",
+					        ["server"] = "rbxassetid://76014017390530",
+					        ["save"] = "rbxassetid://85647365869803",
+					        ["settings"] = "rbxassetid://137160583372151",
+					        ["message-circle"] = "rbxassetid://140396679292419",
+					        ["sliders-horizontal"] = "rbxassetid://106956847098135",
+					        ["crosshair"] = "rbxassetid://96540695322546",
+					        ["crown"] = "rbxassetid://115037727318634",
+					        ["globe"] = "rbxassetid://71756905856178",
+					        ["tag"] = "rbxassetid://92979743806353",
+					        ["arrow-left"] = "rbxassetid://107407814139868",
+					        ["chevron-right"] = "rbxassetid://122935920580153",
+					        ["user"] = "rbxassetid://111882894665866",
+					    },
+					    Fonts = {
+					        Heavy = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Heavy),
+					        Bold = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Bold),
+					        Medium = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Medium),
+					    },
+					    Poses = {
+					        Home = { Yaw = 28, Pitch = 4, Distance = 3.05, Fov = 17, Lift = 0.07, Shift = 0 },
+					        Page = { Yaw = 28, Pitch = 10, Distance = 3, Fov = 17, Lift = 0, Shift = 0 },
+					        About = { Yaw = 84, Pitch = 3, Distance = 2.4, Fov = 17, Lift = 0, Shift = -130 },
+					        Intro = { Yaw = 90, Pitch = 2, Distance = 2.5, Fov = 17, Lift = 0.02, Shift = 0 },
+					        IntroNear = { Yaw = 90, Pitch = 3, Distance = 2.2, Fov = 17, Lift = 0.02, Shift = 0 },
+					    },
+					    IntroWipe = 2.8,
+					    IntroHold = 0.9,
+					    IntroReveal = 2,
+					    Dim = { Home = 1, Page = 0.72, Tab = 0.36, About = 0.86 },
+					    Scale = 0.8,
+					    GhostY = 186,
+					    BadgeTilt = 29,
+					    BadgeSpin = 90,
+					TabTurn = 14,
+					    SlideTime = 1.05,
+					    SlideDrop = 34,
+					    Looks = {
+					        { Prefix = "TailGlow", Color = Color3.fromRGB(255, 30, 24), Transparency = 0.8 },
+					        { Prefix = "Glow", Color = Color3.fromRGB(255, 255, 255), Transparency = 0.82 },
+					        { Prefix = "Tail", Color = Color3.fromRGB(255, 46, 38), Transparency = 0 },
+					        { Prefix = "Light", Color = Color3.fromRGB(255, 255, 255), Transparency = 0 },
+					        { Prefix = "Dash", Color = Color3.fromRGB(255, 255, 255), Transparency = 0 },
+					        { Prefix = "Text", Color = Color3.fromRGB(255, 255, 255), Transparency = 0 },
+					    },
+					}
 
-				UiLibrary = ({
-					Load = function()
-						if tbl17.LibraryUrl == "" then
-							return loadstring(readfile(tbl17.LibraryFile))()
-						end
-						return loadstring(game:HttpGet(tbl17.LibraryUrl))()
-					end,
-				}).Load()
+					local NightZ = {}
+					local InstanceUtility = {}
+					local CardUtility = {}
+					local CarUtility = {}
+					local CameraUtility = {}
+					local PageUtility = {}
+					local TabUtility = {}
+					local ControlUtility = {}
+					local SectionUtility = {}
+					local WindowUtility = {}
+					local IntroUtility = {}
+					local DeviceUtility = {}
+					local LanguageUtility = { Dropdowns = setmetatable({}, { __mode = "k" }) }
+					local ConfigUtility = {}
+					local SearchUtility = {}
+
+					InstanceUtility.Junk = function()
+					    local Chars = {}
+
+					    for index = 1, math.random(8, 14) do
+					        Chars[index] = string.char(if math.random() < 0.5 then math.random(65, 90) else math.random(97, 122))
+					    end
+
+					    return table.concat(Chars)
+					end
+
+					InstanceUtility.Create = function(ClassName: string, Properties: { [string]: any }, Parent: Instance?)
+					    local Object = Instance.new(ClassName)
+
+					    for Name, Value in pairs(Properties) do
+					        Object[Name] = Value
+					    end
+
+					    if not Properties.Name or ClassName == "ScreenGui" then
+					        Object.Name = InstanceUtility.Junk()
+					    end
+
+					    Object.Parent = Parent
+
+					    return Object
+					end
+
+					InstanceUtility.Tween = function(Object: Instance, Time: number, Goal: { [string]: any })
+					    TweenService:Create(Object, TweenInfo.new(Time, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), Goal):Play()
+					end
+
+					InstanceUtility.Slide = function(Object: Instance, Goal: { [string]: any })
+					    TweenService:Create(Object, TweenInfo.new(NightZSettings.SlideTime, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out), Goal):Play()
+					end
+
+					InstanceUtility.Text = function(Parent: Instance, Text: string, Size: number, FontFace: Font, Color: Color3, Position: UDim2)
+					    return InstanceUtility.Create("TextLabel", {
+					        BackgroundTransparency = 1,
+					        AutomaticSize = Enum.AutomaticSize.XY,
+					        Position = Position,
+					        FontFace = FontFace,
+					        Text = Text,
+					        TextSize = Size,
+					        TextColor3 = Color,
+					        TextXAlignment = Enum.TextXAlignment.Left,
+					        RichText = true,
+					    }, Parent)
+					end
+
+					InstanceUtility.Icon = function(Parent: Instance, Name: string, Size: number, Position: UDim2, Color: Color3)
+					    return InstanceUtility.Create("ImageLabel", {
+					        BackgroundTransparency = 1,
+					        Size = UDim2.fromOffset(Size, Size),
+					        Position = Position,
+					        Image = NightZSettings.Icons[Name] or "",
+					        ImageColor3 = Color,
+					    }, Parent)
+					end
+
+					InstanceUtility.GetHost = function(NoGethui: boolean?)
+					    if not NoGethui and not NightZSettings.NoGethui and typeof(gethui) == "function" then
+					        local ok, Host = pcall(gethui)
+					        if ok and Host then return Host end
+					    end
+
+					    local ok = pcall(function()
+					        return CoreGui.Name
+					    end)
+					    if ok then return CoreGui end
+
+					    return Players.LocalPlayer:WaitForChild("PlayerGui")
+					end
+
+					CardUtility.Create = function(Parent: Instance, Size: UDim2, Position: UDim2)
+					    local Card = InstanceUtility.Create("TextButton", {
+					        Size = Size,
+					        Position = Position,
+					        BackgroundColor3 = Color3.new(1, 1, 1),
+					        BackgroundTransparency = 0.07,
+					        AutoButtonColor = false,
+					        Text = "",
+					    }, Parent)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 22) }, Card)
+
+					    InstanceUtility.Create("UIGradient", {
+					        Color = ColorSequence.new({
+					            ColorSequenceKeypoint.new(0, NightZSettings.AccentDeep),
+					            ColorSequenceKeypoint.new(0.8, NightZSettings.Surface),
+					            ColorSequenceKeypoint.new(1, NightZSettings.Surface),
+					        }),
+					    }, Card)
+
+					    local Stroke = InstanceUtility.Create("UIStroke", {
+					        Color = Color3.new(1, 1, 1),
+					        Thickness = 1.5,
+					        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					    }, Card)
+
+					    InstanceUtility.Create("UIGradient", {
+					        Color = ColorSequence.new(Color3.fromRGB(255, 52, 46)),
+					        Transparency = NumberSequence.new({
+					            NumberSequenceKeypoint.new(0, 0.15),
+					            NumberSequenceKeypoint.new(0.82, 1),
+					            NumberSequenceKeypoint.new(1, 1),
+					        }),
+					    }, Stroke)
+
+					    Card.MouseEnter:Connect(function()
+					        InstanceUtility.Tween(Stroke, 0.25, { Thickness = 2.4 })
+					    end)
+
+					    Card.MouseLeave:Connect(function()
+					        InstanceUtility.Tween(Stroke, 0.25, { Thickness = 1.5 })
+					    end)
+
+					    return Card
+					end
+
+					CardUtility.Tile = function(Card: Instance, Icon: string, Position: UDim2)
+					    local Tile = InstanceUtility.Create("Frame", {
+					        Size = UDim2.fromOffset(50, 50),
+					        Position = Position,
+					        BackgroundColor3 = NightZSettings.Accent,
+					        BackgroundTransparency = 0.82,
+					    }, Card)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 16) }, Tile)
+					    InstanceUtility.Create("UIStroke", { Color = Color3.fromRGB(255, 70, 62), Transparency = 0.55 }, Tile)
+					    InstanceUtility.Icon(Tile, Icon, 26, UDim2.fromOffset(12, 12), NightZSettings.White)
+
+					    return Tile
+					end
+
+					-- DUBO HUB: vehicle showcase removed.
+					CarUtility.Load = function(Window: { [string]: any })
+					    Window.Car = nil
+					end
+
+					CameraUtility.Copy = function(Pose: { [string]: number })
+					    local out = {}
+
+					    for Name, Value in pairs(Pose) do
+					        out[Name] = Value
+					    end
+
+					    return out
+					end
+
+					CameraUtility.Go = function(Window: { [string]: any }, Queue: { { [string]: number } })
+					    Window.Queue = Queue
+					    Window.Goal = table.remove(Queue, 1)
+					    Window.Speed = 1.5
+					end
+
+					CameraUtility.GetGap = function(Window: { [string]: any })
+					    local Pose = Window.Pose
+					    local Goal = Window.Goal
+
+					    return math.abs(Pose.Yaw - Goal.Yaw) / 60 + math.abs(Pose.Pitch - Goal.Pitch) / 40 + math.abs(Pose.Distance - Goal.Distance)
+					end
+
+					CameraUtility.Step = function(Window: { [string]: any }, dt: number)
+					    local Car = Window.Car
+					    if not Car then return end
+
+					    local Pose = Window.Pose
+					    local Goal = Window.Goal
+					    local moving = #Window.Queue > 0
+
+					    for Name, Value in pairs(Goal) do
+					        moving = moving or math.abs(Pose[Name] - Value) > 0.01
+					    end
+
+					    Window.Viewport.Visible = not Window.Lite and Window.Open ~= false and not Window.Sliding
+					    if Window.Lite then return end
+					    if not moving and Window.Settled == Goal then return end
+
+					    Window.Settled = if moving then nil else Goal
+					    Window.Speed = math.min(7, Window.Speed + dt * 9)
+
+					    local k = 1 - math.exp(-dt * Window.Speed)
+
+					    for Name, Value in pairs(Goal) do
+					        Pose[Name] = Pose[Name] + (Value - Pose[Name]) * k
+					    end
+
+					    if #Window.Queue > 0 and CameraUtility.GetGap(Window) < 0.12 then
+					        Window.Goal = table.remove(Window.Queue, 1)
+					        Window.Speed = 1.5
+					    end
+
+					    local yaw = math.rad(Pose.Yaw)
+					    local pitch = math.rad(Pose.Pitch)
+					    local dir = Car.Front * math.sin(yaw) * math.cos(pitch) + Car.Side * math.cos(yaw) * math.cos(pitch) + Car.Up * math.sin(pitch)
+					    local target = Car.Center + Car.Up * Pose.Lift * Car.Length
+					    local up = Pose.Pitch > 75 and Car.Front or Car.Up
+
+					    Window.Camera.FieldOfView = Pose.Fov
+					    Window.Camera.CFrame = CFrame.lookAt(target + dir * Pose.Distance * Car.Length, target, up)
+					    Window.Viewport.Position = UDim2.fromOffset(Pose.Shift, 0)
+					end
+
+					PageUtility.GetSlot = function(Name: string)
+					    if Name == "Home" then return 0 end
+					    if Name == "Page" then return 1 end
+					    if Name == "About" then return 3 end
+
+					    return 2
+					end
+
+					PageUtility.Create = function(Window: { [string]: any }, Name: string)
+					    local Page = InstanceUtility.Create("Frame", {
+					        Name = Name,
+					        Size = UDim2.fromScale(1, 1),
+					        Position = UDim2.fromScale(PageUtility.GetSlot(Name), 0),
+					        BackgroundTransparency = 1,
+					    }, Window.Layout)
+
+					    Window.Pages[Name] = Page
+
+					    return Page
+					end
+
+
+
+					PageUtility.GetPose = function(Window: { [string]: any }, Name: string)
+					    local Poses = NightZSettings.Poses
+					    local Tab = Window.TabByPage[Name]
+					    if not Tab and Name ~= "Page" then return Poses[Name] end
+
+					    local Pose = CameraUtility.Copy(Poses.Page)
+					    local step = 180 / math.max(1, #Window.Tabs)
+
+					    Pose.Yaw = Poses.Page.Yaw + step * ((Tab and Tab.Index or Window.Hover) - 1) + (Tab and NightZSettings.TabTurn or 0)
+
+					    return Pose
+					end
+
+					PageUtility.Show = function(Window: { [string]: any }, Name: string)
+					    if Window.Current == Name then return end
+
+					    local New = Window.Pages[Name]
+					    local Section = Window.TabByPage[Name] and "Page" or Name
+
+					    for _, Tab in ipairs(Window.Tabs) do
+					        Tab.Page.Visible = Tab.Page == New or Tab.PageName == Window.Current
+					    end
+
+					    local Old = Window.Pages[Window.Current]
+
+					    CameraUtility.Go(Window, { PageUtility.GetPose(Window, Name) })
+					    Window.Current = Name
+
+					    New.Position = UDim2.new(PageUtility.GetSlot(Name), 0, 0, NightZSettings.SlideDrop)
+					    InstanceUtility.Slide(New, { Position = UDim2.fromScale(PageUtility.GetSlot(Name), 0) })
+					    InstanceUtility.Slide(Old, { Position = UDim2.new(PageUtility.GetSlot(Old.Name), 0, 0, NightZSettings.SlideDrop) })
+					    InstanceUtility.Slide(Window.Layout, { Position = UDim2.fromScale(-PageUtility.GetSlot(Name), 0) })
+
+					    if Window.TabByPage[Old.Name] and PageUtility.GetSlot(Old.Name) == PageUtility.GetSlot(Name) then
+					        Old.Visible = false
+					    end
+
+					    task.delay(0.6, function()
+					        if Window.TabByPage[Old.Name] and Window.Current ~= Old.Name then
+					            Old.Visible = false
+					        end
+					    end)
+					    InstanceUtility.Tween(Window.Dim, 0.45, { BackgroundTransparency = NightZSettings.Dim[Name] or NightZSettings.Dim.Tab })
+					    InstanceUtility.Tween(Window.Ghost, 0.45, { TextTransparency = Name == "Home" and 0.74 or 1 })
+					    InstanceUtility.Tween(Window.GlowImage, 0.45, { ImageTransparency = Name == "Home" and 0.35 or 0.6 })
+
+					    for Key, Button in pairs(Window.NavButtons) do
+					        InstanceUtility.Tween(Button, 0.3, { TextColor3 = Key == Section and Color3.new(1, 1, 1) or NightZSettings.Muted })
+					    end
+
+					    WindowUtility.MovePill(Window, Section)
+					end
+
+					PageUtility.BuildHome = function(Window: { [string]: any })
+					    local Page = PageUtility.Create(Window, "Home")
+					    local Fonts = NightZSettings.Fonts
+
+					    InstanceUtility.Text(Page, "W E L C O M E   T O", 13, Fonts.Bold, NightZSettings.Muted, UDim2.fromOffset(46, 114))
+
+					    local Row = InstanceUtility.Create("Frame", {
+					        BackgroundTransparency = 1,
+					        Position = UDim2.fromOffset(40, 132),
+					        AutomaticSize = Enum.AutomaticSize.XY,
+					    }, Page)
+
+					    InstanceUtility.Text(Row, "DUBO HUB", 68, Fonts.Heavy, NightZSettings.White, UDim2.new())
+
+					    InstanceUtility.Create("Frame", {
+					        Size = UDim2.fromOffset(50, 3),
+					        Position = UDim2.fromOffset(46, 238),
+					        BackgroundColor3 = NightZSettings.Accent,
+					        BorderSizePixel = 0,
+					    }, Page)
+
+					    InstanceUtility.Text(Page, '<font color="#EB2828">BEST</font>  ROBLOX SCRIPT IN  <font color="#EB2828">2026</font>', 15, Fonts.Bold, Color3.fromRGB(205, 205, 210), UDim2.fromOffset(110, 230))
+					    InstanceUtility.Text(Page, "Q U I C K   T A B S", 11, Fonts.Bold, NightZSettings.Muted, UDim2.fromOffset(44, 494))
+
+					    Window.Quick = InstanceUtility.Create("ScrollingFrame", {
+					        BackgroundTransparency = 1,
+					        BorderSizePixel = 0,
+					        Position = UDim2.fromOffset(36, 514),
+					        Size = UDim2.fromOffset(888, 104),
+					        CanvasSize = UDim2.new(),
+					        AutomaticCanvasSize = Enum.AutomaticSize.X,
+					        ScrollingDirection = Enum.ScrollingDirection.X,
+					        ScrollBarThickness = 0,
+					        ScrollBarImageTransparency = 1,
+					    }, Page)
+
+					    InstanceUtility.Create("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder }, Window.Quick)
+					    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 4), PaddingTop = UDim.new(0, 4), PaddingRight = UDim.new(0, 4) }, Window.Quick)
+
+					    PageUtility.BuildBanner(Window, Page)
+					end
+
+					PageUtility.BuildBanner = function(Window: { [string]: any }, Page: Instance)
+					    local Fonts = NightZSettings.Fonts
+
+					    local Banner = InstanceUtility.Create("Frame", {
+					        Position = UDim2.fromOffset(40, 278),
+					        Size = UDim2.fromOffset(880, 196),
+					        BackgroundColor3 = NightZSettings.Surface,
+					        BackgroundTransparency = 0.25,
+					        ClipsDescendants = true,
+					        Visible = false,
+					    }, Page)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 30) }, Banner)
+
+					    local Stroke = InstanceUtility.Create("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 1.5 }, Banner)
+					    InstanceUtility.Create("UIGradient", {
+					        Color = ColorSequence.new(NightZSettings.Accent),
+					        Rotation = 20,
+					        Transparency = NumberSequence.new({
+					            NumberSequenceKeypoint.new(0, 0.2),
+					            NumberSequenceKeypoint.new(0.6, 0.95),
+					            NumberSequenceKeypoint.new(1, 0.6),
+					        }),
+					    }, Stroke)
+
+					    local Glyph = InstanceUtility.Text(Banner, "Z", 300, Fonts.Heavy, NightZSettings.Accent, UDim2.fromOffset(640, -70))
+					    Glyph.TextTransparency = 0.86
+
+					    InstanceUtility.Text(Banner, "D U B O   H U B", 12, Fonts.Bold, NightZSettings.Accent, UDim2.fromOffset(34, 30))
+					    InstanceUtility.Text(Banner, "Your Hub. Your Way.", 38, Fonts.Heavy, NightZSettings.White, UDim2.fromOffset(32, 50))
+					    InstanceUtility.Text(Banner, "Farm  ·  Config  ·  Quests  ·  Stats", 15, Fonts.Medium, NightZSettings.Muted, UDim2.fromOffset(34, 100))
+
+					    local Chips = InstanceUtility.Create("Frame", {
+					        BackgroundTransparency = 1,
+					        Position = UDim2.fromOffset(32, 134),
+					        AutomaticSize = Enum.AutomaticSize.XY,
+					    }, Banner)
+
+					    InstanceUtility.Create("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, Chips)
+
+					    for Order, Label in ipairs({ "SEA 1 - 3", "AUTO SAVE", "LITE MODE" }) do
+					        local Chip = InstanceUtility.Create("TextLabel", {
+					            AutomaticSize = Enum.AutomaticSize.X,
+					            Size = UDim2.fromOffset(0, 32),
+					            BackgroundColor3 = if Order == 3 then NightZSettings.Accent else Color3.new(1, 1, 1),
+					            BackgroundTransparency = if Order == 3 then 0.15 else 0.92,
+					            FontFace = Fonts.Bold,
+					            Text = Label,
+					            TextSize = 12,
+					            TextColor3 = NightZSettings.White,
+					            LayoutOrder = Order,
+					        }, Chips)
+
+					        InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Chip)
+					        InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 16) }, Chip)
+					    end
+
+					    Window.Banner = Banner
+					end
+
+					SearchUtility.GetPath = function(Holder: { [string]: any })
+					    local Path = {}
+					    local Node = Holder
+
+					    while Node do
+					        local Label = Node.Title or (Node.Pill and Node.Pill.Text) or (Node.PageName and Node.Name)
+
+					        if Label then
+					            table.insert(Path, 1, Label)
+					        end
+
+					        Node = Node.Parent
+					    end
+
+					    return table.concat(Path, "  >  ")
+					end
+
+					SearchUtility.Go = function(Window: { [string]: any }, Entry: { [string]: any })
+					    local Node = Entry.Holder
+					    local SubTab = nil
+
+					    while Node and not Node.PageName do
+					        if Node.Pill then
+					            SubTab = Node
+					        end
+
+					        Node = Node.Parent
+					    end
+
+					    if not Node then return end
+
+					    PageUtility.Show(Window, Node.PageName)
+
+					    if SubTab then
+					        TabUtility.Select(Node, SubTab)
+					    end
+
+					    task.delay(NightZSettings.SlideTime, function()
+					        local Container = SubTab and SubTab.Container or Node.Container
+					        local y = (Entry.Row.AbsolutePosition.Y - Container.AbsolutePosition.Y) / Window.Scale.Scale
+
+					        Container.CanvasPosition = Vector2.new(0, math.max(0, Container.CanvasPosition.Y + y - 130))
+					        Entry.Row.BackgroundColor3 = NightZSettings.Accent
+					        Entry.Row.BackgroundTransparency = 0.55
+					        InstanceUtility.Tween(Entry.Row, 1.6, { BackgroundTransparency = 1 })
+					    end)
+					end
+
+					SearchUtility.Match = function(Entry: { [string]: any }, Query: string)
+					    local Title = Entry.Row:FindFirstChild("Title")
+					    local Text = string.lower((Title and Title.Text or "") .. " " .. Entry.Name .. " " .. Entry.Desc .. " " .. SearchUtility.GetPath(Entry.Holder))
+
+					    return string.find(Text, Query, 1, true) ~= nil
+					end
+
+					SearchUtility.AddResult = function(Window: { [string]: any }, Entry: { [string]: any }, Order: number)
+					    local Title = Entry.Row:FindFirstChild("Title")
+
+					    local Result = InstanceUtility.Create("TextButton", {
+					        Size = UDim2.new(1, -8, 0, 58),
+					        BackgroundColor3 = NightZSettings.Surface,
+					        BackgroundTransparency = 0.1,
+					        AutoButtonColor = false,
+					        Text = "",
+					        LayoutOrder = Order,
+					    }, Window.Results)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 16) }, Result)
+					    InstanceUtility.Create("UIStroke", { Color = NightZSettings.Accent, Transparency = 0.7 }, Result)
+					    InstanceUtility.Text(Result, Title and Title.Text or "", 16, NightZSettings.Fonts.Bold, NightZSettings.White, UDim2.fromOffset(20, 10))
+					    InstanceUtility.Text(Result, SearchUtility.GetPath(Entry.Holder), 12, NightZSettings.Fonts.Medium, NightZSettings.Accent, UDim2.fromOffset(20, 33))
+					    InstanceUtility.Icon(Result, "chevron-right", 18, UDim2.new(1, -40, 0.5, -9), NightZSettings.Accent)
+
+					    Result.MouseButton1Click:Connect(function()
+					        SearchUtility.Go(Window, Entry)
+					    end)
+					end
+
+					SearchUtility.Refresh = function(Window: { [string]: any })
+					    local Query = string.lower(Window.SearchBox.Text)
+
+					    for _, Child in ipairs(Window.Results:GetChildren()) do
+					        if Child:IsA("GuiObject") then
+					            Child:Destroy()
+					        end
+					    end
+
+					    Window.Results.Visible = Query ~= ""
+					    Window.Grid.Visible = Query == ""
+
+					    if Query == "" then return end
+
+					    local found = 0
+
+					    for _, Entry in ipairs(Window.Index) do
+					        if found < 40 and Entry.Row.Parent and SearchUtility.Match(Entry, Query) then
+					            found += 1
+					            SearchUtility.AddResult(Window, Entry, found)
+					        end
+					    end
+					end
+
+					SearchUtility.Build = function(Window: { [string]: any }, Page: Instance)
+					    Window.SearchBox = InstanceUtility.Create("TextBox", {
+					        Position = UDim2.fromOffset(548, 150),
+					        Size = UDim2.fromOffset(380, 46),
+					        BackgroundColor3 = Color3.new(1, 1, 1),
+					        BackgroundTransparency = 0.93,
+					        FontFace = NightZSettings.Fonts.Medium,
+					        PlaceholderText = "Search any feature...",
+					        PlaceholderColor3 = Color3.fromRGB(120, 120, 128),
+					        Text = "",
+					        TextSize = 15,
+					        TextColor3 = NightZSettings.White,
+					        TextXAlignment = Enum.TextXAlignment.Left,
+					        ClearTextOnFocus = false,
+					    }, Page)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Window.SearchBox)
+					    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 46), PaddingRight = UDim.new(0, 18) }, Window.SearchBox)
+					    InstanceUtility.Create("UIStroke", { Color = NightZSettings.Accent, Transparency = 0.6, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, Window.SearchBox)
+					    InstanceUtility.Icon(Window.SearchBox, "eye", 18, UDim2.new(0, -30, 0.5, -9), NightZSettings.Accent)
+
+					    Window.Results = InstanceUtility.Create("ScrollingFrame", {
+					        BackgroundTransparency = 1,
+					        BorderSizePixel = 0,
+					        Position = UDim2.fromOffset(36, 216),
+					        Size = UDim2.fromOffset(892, 420),
+					        CanvasSize = UDim2.new(),
+					        AutomaticCanvasSize = Enum.AutomaticSize.Y,
+					        ScrollBarThickness = 2,
+					        ScrollBarImageColor3 = NightZSettings.Accent,
+					        Visible = false,
+					    }, Page)
+
+					    InstanceUtility.Create("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, Window.Results)
+					    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 4), PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 12) }, Window.Results)
+
+					    Window.SearchBox:GetPropertyChangedSignal("Text"):Connect(function()
+					        SearchUtility.Refresh(Window)
+					    end)
+					end
+
+					PageUtility.BuildPage = function(Window: { [string]: any })
+					    local Page = PageUtility.Create(Window, "Page")
+					    local Fonts = NightZSettings.Fonts
+
+					    InstanceUtility.Text(Page, "A L L   T A B S", 12, Fonts.Bold, NightZSettings.Accent, UDim2.fromOffset(46, 128))
+					    InstanceUtility.Text(Page, "Page", 40, Fonts.Heavy, NightZSettings.White, UDim2.fromOffset(42, 146))
+
+					    Window.Grid = InstanceUtility.Create("ScrollingFrame", {
+					        BackgroundTransparency = 1,
+					        BorderSizePixel = 0,
+					        Position = UDim2.fromOffset(36, 216),
+					        Size = UDim2.fromOffset(892, 420),
+					        CanvasSize = UDim2.new(),
+					        AutomaticCanvasSize = Enum.AutomaticSize.Y,
+					        ScrollBarThickness = 0,
+					        ScrollBarImageTransparency = 1,
+					    }, Page)
+
+					    InstanceUtility.Create("UIGridLayout", { CellSize = UDim2.fromOffset(284, 102), CellPadding = UDim2.fromOffset(14, 16), SortOrder = Enum.SortOrder.LayoutOrder }, Window.Grid)
+					    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 4), PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 12) }, Window.Grid)
+
+					    SearchUtility.Build(Window, Page)
+					end
+
+					PageUtility.AddInfo = function(Parent: Instance, y: number, Icon: string, Label: string, Value: string)
+					    local Card = CardUtility.Create(Parent, UDim2.fromOffset(362, 90), UDim2.fromOffset(558, y))
+
+					    CardUtility.Tile(Card, Icon, UDim2.fromOffset(18, 20))
+					    InstanceUtility.Text(Card, Label, 11, NightZSettings.Fonts.Bold, Color3.fromRGB(235, 70, 66), UDim2.fromOffset(86, 22))
+					    InstanceUtility.Text(Card, Value, 18, NightZSettings.Fonts.Bold, NightZSettings.White, UDim2.fromOffset(86, 42))
+
+					    return Card
+					end
+
+					PageUtility.BuildAbout = function(Window: { [string]: any }, Config: { [string]: any })
+					    local Page = PageUtility.Create(Window, "About")
+					    local Fonts = NightZSettings.Fonts
+					    local Subscription = Config.Subscription or {}
+					    local now = os.time()
+					    local started = Subscription.Started or now
+					    local expires = Subscription.Expires or now
+					    local left = math.max(0, math.ceil((expires - now) / 86400))
+					    local used = math.clamp((now - started) / math.max(1, expires - started), 0, 1)
+
+					    InstanceUtility.Text(Page, "O W N E R", 12, Fonts.Bold, NightZSettings.Accent, UDim2.fromOffset(562, 140))
+					    local Head = InstanceUtility.Create("Frame", {
+					        BackgroundTransparency = 1,
+					        Position = UDim2.fromOffset(558, 156),
+					        AutomaticSize = Enum.AutomaticSize.XY,
+					    }, Page)
+
+					    InstanceUtility.Create("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 14), VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }, Head)
+					    local OwnerLabel = InstanceUtility.Text(Head, Config.Owner or "DUBO", 54, Fonts.Heavy, NightZSettings.White, UDim2.new())
+					    OwnerLabel.LayoutOrder = 1
+
+					    local Version = InstanceUtility.Create("TextLabel", {
+					        AutomaticSize = Enum.AutomaticSize.X,
+					        Size = UDim2.fromOffset(0, 26),
+					        BackgroundColor3 = Color3.new(1, 1, 1),
+					        BackgroundTransparency = 0.9,
+					        FontFace = Fonts.Bold,
+					        Text = Config.Version or "",
+					        TextSize = 13,
+					        TextColor3 = Color3.fromRGB(220, 220, 226),
+					        LayoutOrder = 2,
+					    }, Head)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Version)
+					    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 13), PaddingRight = UDim.new(0, 13) }, Version)
+
+					    local FitOwner = function()
+					        local Params = Instance.new("GetTextBoundsParams")
+					        Params.Text = OwnerLabel.Text
+					        Params.Font = Fonts.Heavy
+					        Params.Size = 54
+					        Params.Width = math.huge
+
+					        local ok, Bounds = pcall(game:GetService("TextService").GetTextBoundsAsync, game:GetService("TextService"), Params)
+					        local room = 362 - (if Version.Text ~= "" then #Version.Text * 8 + 40 else 0)
+					        if not ok then return end
+
+					        OwnerLabel.TextSize = if Bounds.X <= room then 54 else math.max(22, math.floor(54 * room / Bounds.X))
+					    end
+
+					    task.spawn(FitOwner)
+					    OwnerLabel:GetPropertyChangedSignal("Text"):Connect(function()
+					        task.spawn(FitOwner)
+					    end)
+
+					    InstanceUtility.Text(Page, Config.About or "", 15, Fonts.Medium, Color3.fromRGB(170, 170, 178), UDim2.fromOffset(562, 226))
+
+					    local Card = CardUtility.Create(Page, UDim2.fromOffset(362, 128), UDim2.fromOffset(558, 270))
+
+					    CardUtility.Tile(Card, "crown", UDim2.fromOffset(18, 20))
+					    InstanceUtility.Text(Card, "D U B O  H U B", 11, Fonts.Bold, Color3.fromRGB(235, 70, 66), UDim2.fromOffset(86, 20))
+					    InstanceUtility.Text(Card, Subscription.Plan or "Free", 21, Fonts.Bold, NightZSettings.White, UDim2.fromOffset(86, 40))
+					    InstanceUtility.Text(Card, "Expires in " .. left .. " days", 13, Fonts.Medium, Color3.fromRGB(175, 175, 182), UDim2.fromOffset(20, 84))
+
+					    local Date = InstanceUtility.Text(Card, os.date("%d %b %Y", expires), 13, Fonts.Bold, Color3.fromRGB(225, 225, 230), UDim2.new(1, -20, 0, 84))
+					    Date.AnchorPoint = Vector2.new(1, 0)
+
+					    local Badge = InstanceUtility.Create("TextLabel", {
+					        Size = UDim2.fromOffset(72, 26),
+					        Position = UDim2.new(1, -92, 0, 22),
+					        BackgroundColor3 = NightZSettings.Accent,
+					        FontFace = Fonts.Bold,
+					        Text = Subscription.Status or "ACTIVE",
+					        TextSize = 12,
+					        TextColor3 = Color3.new(1, 1, 1),
+					    }, Card)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Badge)
+
+					    local Track = InstanceUtility.Create("Frame", {
+					        Size = UDim2.new(1, -40, 0, 5),
+					        Position = UDim2.fromOffset(20, 108),
+					        BackgroundColor3 = Color3.new(1, 1, 1),
+					        BackgroundTransparency = 0.9,
+					        BorderSizePixel = 0,
+					    }, Card)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Track)
+
+					    local Fill = InstanceUtility.Create("Frame", {
+					        Size = UDim2.fromScale(used, 1),
+					        BackgroundColor3 = NightZSettings.Accent,
+					        BorderSizePixel = 0,
+					    }, Track)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Fill)
+
+					    PageUtility.AddInfo(Page, 412, "message-circle", "D I S C O R D", Config.Discord or "")
+					    PageUtility.AddInfo(Page, 516, "globe", "W E B S I T E", Config.Website or "")
+					end
+
+					SectionUtility.GetColumns = function(Tab: { [string]: any })
+					    if Tab.Columns then return Tab.Columns end
+
+					    local Holder = InstanceUtility.Create("Frame", {
+					        Size = UDim2.new(1, 0, 0, 0),
+					        AutomaticSize = Enum.AutomaticSize.Y,
+					        BackgroundTransparency = 1,
+					    }, Tab.Container)
+
+					    Tab.Columns = {}
+
+					    for Index = 0, 1 do
+					        local Column = InstanceUtility.Create("Frame", {
+					            Size = UDim2.new(0.5, -7, 0, 0),
+					            Position = UDim2.new(Index * 0.5, Index * 7, 0, 0),
+					            AutomaticSize = Enum.AutomaticSize.Y,
+					            BackgroundTransparency = 1,
+					        }, Holder)
+
+					        InstanceUtility.Create("UIListLayout", { Padding = UDim.new(0, 14), SortOrder = Enum.SortOrder.LayoutOrder }, Column)
+					        table.insert(Tab.Columns, Column)
+					    end
+
+					    return Tab.Columns
+					end
+
+					SectionUtility.AddSection = function(Tab: { [string]: any }, Config: { [string]: any })
+					    local Columns = SectionUtility.GetColumns(Tab)
+					    local Fonts = NightZSettings.Fonts
+
+					    Tab.SectionCount = (Tab.SectionCount or 0) + 1
+
+					    local Card = InstanceUtility.Create("Frame", {
+					        Size = UDim2.new(1, 0, 0, 0),
+					        AutomaticSize = Enum.AutomaticSize.Y,
+					        BackgroundColor3 = NightZSettings.Surface,
+					        BackgroundTransparency = 0.12,
+					        LayoutOrder = Tab.SectionCount,
+					    }, Columns[(Tab.SectionCount - 1) % 2 + 1])
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 22) }, Card)
+					    InstanceUtility.Create("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }, Card)
+					    InstanceUtility.Create("UIPadding", { PaddingBottom = UDim.new(0, 10) }, Card)
+
+					    local Stroke = InstanceUtility.Create("UIStroke", {
+					        Color = Color3.new(1, 1, 1),
+					        Thickness = 1.2,
+					        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					    }, Card)
+
+					    InstanceUtility.Create("UIGradient", {
+					        Color = ColorSequence.new(Color3.fromRGB(255, 52, 46)),
+					        Rotation = 35,
+					        Transparency = NumberSequence.new({
+					            NumberSequenceKeypoint.new(0, 0.3),
+					            NumberSequenceKeypoint.new(0.7, 1),
+					            NumberSequenceKeypoint.new(1, 1),
+					        }),
+					    }, Stroke)
+
+					    local Head = InstanceUtility.Create("Frame", {
+					        Size = UDim2.new(1, 0, 0, 80),
+					        BackgroundTransparency = 1,
+					    }, Card)
+
+					    InstanceUtility.Text(Head, string.upper(Config.Name), 18, Fonts.Heavy, NightZSettings.White, UDim2.fromOffset(22, 20))
+
+					    local Desc = InstanceUtility.Text(Head, Config.Desc or "", 13, Fonts.Medium, Color3.fromRGB(160, 160, 168), UDim2.fromOffset(22, 45))
+					    Desc.AutomaticSize = Enum.AutomaticSize.None
+					    Desc.Size = UDim2.new(1, -110, 0, 30)
+					    Desc.TextWrapped = true
+					    Desc.TextYAlignment = Enum.TextYAlignment.Top
+
+					    CardUtility.Tile(Head, Config.Icon or "settings", UDim2.new(1, -72, 0, 15))
+
+					    local Body = InstanceUtility.Create("Frame", {
+					        Size = UDim2.new(1, 0, 0, 0),
+					        AutomaticSize = Enum.AutomaticSize.Y,
+					        BackgroundTransparency = 1,
+					        LayoutOrder = 1,
+					    }, Card)
+
+					    InstanceUtility.Create("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }, Body)
+
+					    return {
+					        Window = Tab.Window,
+					        Parent = Tab,
+					        Title = Config.Name,
+					        Container = Body,
+					        Compact = true,
+					        AddToggle = ControlUtility.AddToggle,
+					        AddButton = ControlUtility.AddButton,
+					        AddSlider = ControlUtility.AddSlider,
+					        AddDropdown = ControlUtility.AddDropdown,
+					        AddInput = ControlUtility.AddInput,
+					        AddColor = ControlUtility.AddColor,
+					        AddKeybind = ControlUtility.AddKeybind,
+					        AddLabel = ControlUtility.AddLabel,
+					    }
+					end
+
+					ControlUtility.Row = function(Tab: { [string]: any }, Name: string, Desc: string?)
+					    local h = (Tab.Compact and 46 or 64) + (Desc and 16 or 0)
+					    local y = Tab.Compact and 15 or 22
+
+					    local Row = InstanceUtility.Create("TextButton", {
+					        Size = UDim2.new(1, 0, 0, h),
+					        BackgroundColor3 = NightZSettings.Surface,
+					        BackgroundTransparency = Tab.Compact and 1 or 0.12,
+					        AutoButtonColor = false,
+					        Text = "",
+					    }, Tab.Container)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 20) }, Row)
+					    InstanceUtility.Create("UIStroke", { Color = Color3.new(1, 1, 1), Transparency = Tab.Compact and 1 or 0.9, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, Row)
+					    InstanceUtility.Text(Row, Name, Tab.Compact and 15 or 17, Tab.Compact and NightZSettings.Fonts.Medium or NightZSettings.Fonts.Bold, NightZSettings.White, UDim2.fromOffset(22, y)).Name = "Title"
+
+					    if Desc then
+					        InstanceUtility.Text(Row, Desc, 12, NightZSettings.Fonts.Medium, Color3.fromRGB(130, 130, 138), UDim2.fromOffset(22, y + 21))
+					    end
+
+					    if Tab.Window then
+					        table.insert(Tab.Window.Index, { Row = Row, Name = Name, Desc = Desc or "", Holder = Tab })
+					    end
+
+					    return Row
+					end
+
+					ControlUtility.Register = function(Tab: { [string]: any }, Config: { [string]: any }, Control: { [string]: any })
+					    Control.SetName = function(Text: string)
+					        Control.Row.Title.Text = Text
+					    end
+
+					    if not Config.Flag then return end
+
+					    Control.Default = Config.Default
+					    Tab.Window.Flags[Config.Flag] = Control
+					end
+
+					ControlUtility.AddToggle = function(Tab: { [string]: any }, Config: { [string]: any })
+					    local Row = ControlUtility.Row(Tab, Config.Name, Config.Desc)
+					    local Toggle = { Value = Config.Default == true }
+
+					    local Track = InstanceUtility.Create("Frame", {
+					        Size = UDim2.fromOffset(52, 28),
+					        Position = UDim2.new(1, -74, 0.5, -14),
+					        BackgroundColor3 = Color3.fromRGB(58, 58, 64),
+					    }, Row)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Track)
+
+					    local Knob = InstanceUtility.Create("Frame", {
+					        Size = UDim2.fromOffset(22, 22),
+					        Position = UDim2.fromOffset(3, 3),
+					        BackgroundColor3 = Color3.new(1, 1, 1),
+					    }, Track)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Knob)
+
+					    Toggle.Set = function(Value: boolean)
+					        Toggle.Value = Value
+
+					        InstanceUtility.Tween(Track, 0.25, { BackgroundColor3 = Value and NightZSettings.Accent or Color3.fromRGB(58, 58, 64) })
+					        InstanceUtility.Tween(Knob, 0.25, { Position = UDim2.fromOffset(Value and 27 or 3, 3) })
+
+					        if Config.Callback then
+					            task.spawn(Config.Callback, Value)
+					        end
+					    end
+
+					    Row.MouseButton1Click:Connect(function()
+					        Toggle.Set(not Toggle.Value)
+					    end)
+
+					    if Toggle.Value then
+					        Toggle.Set(true)
+					    end
+
+					    Toggle.Row = Row
+					    ControlUtility.Register(Tab, Config, Toggle)
+
+					    return Toggle
+					end
+
+					ControlUtility.AddButton = function(Tab: { [string]: any }, Config: { [string]: any })
+					    local Row = ControlUtility.Row(Tab, Config.Name, Config.Desc)
+
+					    InstanceUtility.Icon(Row, "chevron-right", 20, UDim2.new(1, -44, 0.5, -10), NightZSettings.Accent)
+
+					    Row.MouseButton1Click:Connect(function()
+					        if not Config.Callback then return end
+
+					        task.spawn(Config.Callback)
+					    end)
+
+					    return Row
+					end
+
+					ControlUtility.GetAlpha = function(Target: GuiObject, Position: Vector3)
+					    local x = (Position.X - Target.AbsolutePosition.X) / Target.AbsoluteSize.X
+					    local y = (Position.Y - Target.AbsolutePosition.Y) / Target.AbsoluteSize.Y
+
+					    return math.clamp(x, 0, 1), math.clamp(y, 0, 1)
+					end
+
+					ControlUtility.IsPress = function(Input: InputObject)
+					    if Input.UserInputType == Enum.UserInputType.MouseButton1 then return true end
+					    if Input.UserInputType == Enum.UserInputType.Touch then return true end
+					end
+
+					ControlUtility.IsMove = function(Input: InputObject)
+					    if Input.UserInputType == Enum.UserInputType.MouseMovement then return true end
+					    if Input.UserInputType == Enum.UserInputType.Touch then return true end
+					end
+
+					ControlUtility.Drag = function(Target: GuiObject, Move: (number, number) -> ())
+					    Target.Active = true
+
+					    Target.InputBegan:Connect(function(Input: InputObject)
+					        if not ControlUtility.IsPress(Input) then return end
+
+					        local Changed
+					        local Ended
+
+					        Move(ControlUtility.GetAlpha(Target, Input.Position))
+
+					        Changed = UserInputService.InputChanged:Connect(function(Other: InputObject)
+					            if not ControlUtility.IsMove(Other) then return end
+
+					            Move(ControlUtility.GetAlpha(Target, Other.Position))
+					        end)
+
+					        Ended = UserInputService.InputEnded:Connect(function(Other: InputObject)
+					            if not ControlUtility.IsPress(Other) then return end
+
+					            Changed:Disconnect()
+					            Ended:Disconnect()
+					        end)
+					    end)
+					end
+
+					ControlUtility.Head = function(Row: Instance, Height: number)
+					    return InstanceUtility.Create("TextButton", {
+					        Size = UDim2.new(1, 0, 0, Height),
+					        BackgroundTransparency = 1,
+					        AutoButtonColor = false,
+					        Text = "",
+					    }, Row)
+					end
+
+					ControlUtility.AddSlider = function(Tab: { [string]: any }, Config: { [string]: any })
+					    local Row = ControlUtility.Row(Tab, Config.Name, Config.Desc)
+					    local Min = Config.Min or 0
+					    local Max = Config.Max or 100
+					    local Step = Config.Step or 1
+					    local Slider = { Value = Min }
+					    local top = Row.Size.Y.Offset
+
+					    Row.Size = UDim2.new(1, 0, 0, top + 20)
+
+					    local Label = InstanceUtility.Text(Row, "", 14, NightZSettings.Fonts.Bold, NightZSettings.Accent, UDim2.new(1, -22, 0, top / 2 - 8))
+					    Label.AnchorPoint = Vector2.new(1, 0)
+
+					    local Bar = InstanceUtility.Create("Frame", {
+					        Size = UDim2.new(1, -44, 0, 22),
+					        Position = UDim2.fromOffset(22, top - 10),
+					        BackgroundTransparency = 1,
+					    }, Row)
+
+					    local Track = InstanceUtility.Create("Frame", {
+					        Size = UDim2.new(1, 0, 0, 6),
+					        Position = UDim2.new(0, 0, 0.5, -3),
+					        BackgroundColor3 = Color3.fromRGB(58, 58, 64),
+					        BorderSizePixel = 0,
+					    }, Bar)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Track)
+
+					    local Fill = InstanceUtility.Create("Frame", {
+					        Size = UDim2.fromScale(0, 1),
+					        BackgroundColor3 = NightZSettings.Accent,
+					        BorderSizePixel = 0,
+					    }, Track)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Fill)
+
+					    local Knob = InstanceUtility.Create("Frame", {
+					        Size = UDim2.fromOffset(16, 16),
+					        Position = UDim2.new(0, -8, 0.5, -8),
+					        BackgroundColor3 = Color3.new(1, 1, 1),
+					    }, Track)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Knob)
+
+					    Slider.Set = function(Value: number)
+					        local v = math.clamp(Min + math.floor((Value - Min) / Step + 0.5) * Step, Min, Max)
+					        local alpha = (v - Min) / (Max - Min)
+
+					        Label.Text = string.format("%." .. (Config.Decimals or 0) .. "f", v) .. (Config.Suffix or "")
+					        InstanceUtility.Tween(Fill, 0.15, { Size = UDim2.fromScale(alpha, 1) })
+					        InstanceUtility.Tween(Knob, 0.15, { Position = UDim2.new(alpha, -8, 0.5, -8) })
+
+					        if v == Slider.Value then return end
+
+					        Slider.Value = v
+
+					        if Config.Callback then
+					            task.spawn(Config.Callback, v)
+					        end
+					    end
+
+					    ControlUtility.Drag(Bar, function(x: number)
+					        Slider.Set(Min + (Max - Min) * x)
+					    end)
+
+					    Slider.Set(Config.Default or Min)
+
+					    Slider.Row = Row
+					    ControlUtility.Register(Tab, Config, Slider)
+
+					    return Slider
+					end
+
+					ControlUtility.GetChoice = function(Dropdown: { [string]: any }, Values: { string })
+					    if not Dropdown.Multi then return Dropdown.Value or "None" end
+
+					    local out = {}
+
+					    for _, Name in ipairs(Values) do
+					        if Dropdown.Picked[Name] then
+					            table.insert(out, Name)
+					        end
+					    end
+
+					    if #out == 0 then return "None" end
+
+					    return table.concat(out, ", ")
+					end
+
+					ControlUtility.AddDropdown = function(Tab: { [string]: any }, Config: { [string]: any })
+					    local Row = ControlUtility.Row(Tab, Config.Name, Config.Desc)
+					    local Values = Config.Values or {}
+					    local Dropdown = { Value = Config.Default, Multi = Config.Multi == true, Open = false, Options = {} }
+					    local top = Row.Size.Y.Offset
+
+					    if Dropdown.Multi then
+					        Dropdown.Value = {}
+					    end
+
+					    Row.ClipsDescendants = true
+
+					    local Label = InstanceUtility.Text(Row, "", 14, NightZSettings.Fonts.Medium, NightZSettings.Muted, UDim2.new(1, -50, 0, top / 2 - 8))
+					    Label.AnchorPoint = Vector2.new(1, 0)
+					    Label.AutomaticSize = Enum.AutomaticSize.None
+					    Label.Size = UDim2.fromOffset(170, 16)
+					    Label.TextXAlignment = Enum.TextXAlignment.Right
+					    Label.TextTruncate = Enum.TextTruncate.AtEnd
+
+					    local Arrow = InstanceUtility.Icon(Row, "chevron-right", 18, UDim2.new(1, -40, 0, top / 2 - 9), NightZSettings.Accent)
+					    Arrow.Rotation = 90
+
+					    local List = InstanceUtility.Create("ScrollingFrame", {
+					        Size = UDim2.new(1, -24, 0, math.min(#Values, 6) * 36),
+					        CanvasSize = UDim2.fromOffset(0, #Values * 36),
+					        BorderSizePixel = 0,
+					        ScrollBarThickness = 2,
+					        ScrollBarImageColor3 = NightZSettings.Accent,
+					        Position = UDim2.fromOffset(12, top),
+					        BackgroundTransparency = 1,
+					    }, Row)
+
+					    InstanceUtility.Create("UIListLayout", { Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder }, List)
+
+					    Dropdown.Refresh = function()
+					        Label:SetAttribute("En", nil)
+					        Label.Text = LanguageUtility.Say(ControlUtility.GetChoice(Dropdown, Values))
+					        LanguageUtility.Dropdowns[Dropdown] = true
+
+					        for Name, Option in pairs(Dropdown.Options) do
+					            local on = Dropdown.Multi and Dropdown.Picked[Name] or Dropdown.Value == Name
+
+					            InstanceUtility.Tween(Option, 0.2, { BackgroundTransparency = on and 0.84 or 1, TextColor3 = on and NightZSettings.White or NightZSettings.Muted })
+					        end
+					    end
+
+					    Dropdown.Toggle = function(Open: boolean)
+					        Dropdown.Open = Open
+
+					        InstanceUtility.Tween(Row, 0.4, { Size = UDim2.new(1, 0, 0, Open and top + math.min(#Values, 6) * 36 + 8 or top) })
+					        InstanceUtility.Tween(Arrow, 0.4, { Rotation = Open and 270 or 90 })
+					    end
+
+					    Dropdown.Set = function(Value: any)
+					        if Dropdown.Multi then
+					            local picked, list = {}, {}
+
+					            for Key, On in pairs(type(Value) == "table" and Value or {}) do
+					                picked[if type(Key) == "number" then On else Key] = true
+					            end
+
+					            for _, Name in ipairs(Values) do
+					                if picked[Name] then
+					                    table.insert(list, Name)
+					                end
+					            end
+
+					            for Name in pairs(picked) do
+					                if not table.find(list, Name) then
+					                    table.insert(list, Name)
+					                end
+					            end
+
+					            Dropdown.Picked, Value = picked, list
+					        end
+
+					        Dropdown.Value = Value
+					        Dropdown.Refresh()
+
+					        if Config.Callback then
+					            task.spawn(Config.Callback, Value)
+					        end
+					    end
+
+					    Dropdown.Pick = function(Name: string)
+					        if not Dropdown.Multi then
+					            Dropdown.Toggle(false)
+					            Dropdown.Set(Name)
+
+					            return
+					        end
+
+					        Dropdown.Picked[Name] = not Dropdown.Picked[Name] or nil
+					        Dropdown.Set(Dropdown.Picked)
+					    end
+
+					    Dropdown.AddOption = function(Order: number, Name: string)
+					        local Option = InstanceUtility.Create("TextButton", {
+					            Size = UDim2.new(1, 0, 0, 34),
+					            BackgroundColor3 = NightZSettings.Accent,
+					            BackgroundTransparency = 1,
+					            AutoButtonColor = false,
+					            FontFace = NightZSettings.Fonts.Medium,
+					            Text = Name,
+					            TextSize = 14,
+					            TextColor3 = NightZSettings.Muted,
+					            TextXAlignment = Enum.TextXAlignment.Left,
+					            LayoutOrder = Order,
+					        }, List)
+
+					        InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 10) }, Option)
+					        InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 12) }, Option)
+
+					        Option.MouseButton1Click:Connect(function()
+					            Dropdown.Pick(Name)
+					        end)
+
+					        Dropdown.Options[Name] = Option
+					    end
+
+					    Dropdown.SetValues = function(New: { string })
+					        for _, Option in pairs(Dropdown.Options) do
+					            Option:Destroy()
+					        end
+
+					        Values = New
+					        Dropdown.Options = {}
+					        List.Size = UDim2.new(1, -24, 0, math.min(#Values, 6) * 36)
+					        List.CanvasSize = UDim2.fromOffset(0, #Values * 36)
+
+					        for Order, Name in ipairs(Values) do
+					            Dropdown.AddOption(Order, Name)
+					        end
+
+					        Dropdown.Toggle(Dropdown.Open)
+					        Dropdown.Refresh()
+					    end
+
+					    for Order, Name in ipairs(Values) do
+					        Dropdown.AddOption(Order, Name)
+					    end
+
+					    ControlUtility.Head(Row, top).MouseButton1Click:Connect(function()
+					        Dropdown.Toggle(not Dropdown.Open)
+					    end)
+
+					    if Dropdown.Multi then
+					        Dropdown.Picked = {}
+					        Dropdown.Value = {}
+
+					        for _, Name in ipairs(Config.Default or {}) do
+					            Dropdown.Picked[Name] = true
+					            table.insert(Dropdown.Value, Name)
+					        end
+					    end
+
+					    Dropdown.Refresh()
+
+					    Dropdown.Row = Row
+					    ControlUtility.Register(Tab, Config, Dropdown)
+
+					    return Dropdown
+					end
+
+					ControlUtility.AddInput = function(Tab: { [string]: any }, Config: { [string]: any })
+					    local Row = ControlUtility.Row(Tab, Config.Name, Config.Desc)
+					    local Input = { Value = Config.Default or "" }
+
+					    local Box = InstanceUtility.Create("TextBox", {
+					        AnchorPoint = Vector2.new(1, 0.5),
+					        Position = UDim2.new(1, -22, 0.5, 0),
+					        Size = UDim2.fromOffset(170, 32),
+					        BackgroundColor3 = Color3.new(1, 1, 1),
+					        BackgroundTransparency = 0.93,
+					        FontFace = NightZSettings.Fonts.Medium,
+					        Text = Input.Value,
+					        PlaceholderText = Config.Placeholder or "Type here",
+					        PlaceholderColor3 = Color3.fromRGB(110, 110, 118),
+					        TextSize = 14,
+					        TextColor3 = NightZSettings.White,
+					        ClearTextOnFocus = false,
+					        ClipsDescendants = true,
+					    }, Row)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 10) }, Box)
+					    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }, Box)
+
+					    local Stroke = InstanceUtility.Create("UIStroke", {
+					        Color = Color3.new(1, 1, 1),
+					        Transparency = 0.88,
+					        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					    }, Box)
+
+					    Input.Set = function(Value: string)
+					        Input.Value = Value
+					        Box.Text = Value
+
+					        if Config.Callback then
+					            task.spawn(Config.Callback, Config.Numeric and tonumber(Value) or Value)
+					        end
+					    end
+
+					    Input.SetPlaceholder = function(Text: string)
+					        Box.PlaceholderText = Text
+					    end
+
+					    Box.Focused:Connect(function()
+					        InstanceUtility.Tween(Stroke, 0.2, { Color = NightZSettings.Accent, Transparency = 0.2 })
+					    end)
+
+					    Box.FocusLost:Connect(function()
+					        InstanceUtility.Tween(Stroke, 0.2, { Color = Color3.new(1, 1, 1), Transparency = 0.88 })
+
+					        if Config.Numeric and not tonumber(Box.Text) then
+					            Box.Text = Input.Value
+
+					            return
+					        end
+
+					        Input.Set(Box.Text)
+					    end)
+
+					    Row.MouseButton1Click:Connect(function()
+					        Box:CaptureFocus()
+					    end)
+
+					    Input.Row = Row
+					    ControlUtility.Register(Tab, Config, Input)
+
+					    return Input
+					end
+
+					ControlUtility.AddColor = function(Tab: { [string]: any }, Config: { [string]: any })
+					    local Row = ControlUtility.Row(Tab, Config.Name, Config.Desc)
+					    local Picker = { Value = Config.Default or NightZSettings.Accent, Open = false }
+					    local top = Row.Size.Y.Offset
+					    local h, s, v = Picker.Value:ToHSV()
+
+					    Row.ClipsDescendants = true
+
+					    local Swatch = InstanceUtility.Create("Frame", {
+					        Size = UDim2.fromOffset(44, 24),
+					        Position = UDim2.new(1, -66, 0, top / 2 - 12),
+					        BackgroundColor3 = Picker.Value,
+					    }, Row)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 8) }, Swatch)
+					    InstanceUtility.Create("UIStroke", { Color = Color3.new(1, 1, 1), Transparency = 0.7 }, Swatch)
+
+					    local Square = InstanceUtility.Create("Frame", {
+					        Size = UDim2.new(1, -84, 0, 120),
+					        Position = UDim2.fromOffset(22, top + 10),
+					        BackgroundColor3 = Color3.fromHSV(h, 1, 1),
+					    }, Row)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 10) }, Square)
+
+					    local Light = InstanceUtility.Create("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1) }, Square)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 10) }, Light)
+					    InstanceUtility.Create("UIGradient", { Transparency = NumberSequence.new(0, 1) }, Light)
+
+					    local Dark = InstanceUtility.Create("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0) }, Square)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 10) }, Dark)
+					    InstanceUtility.Create("UIGradient", { Transparency = NumberSequence.new(1, 0), Rotation = 90 }, Dark)
+
+					    local Dot = InstanceUtility.Create("Frame", {
+					        Size = UDim2.fromOffset(12, 12),
+					        AnchorPoint = Vector2.new(0.5, 0.5),
+					        BackgroundTransparency = 1,
+					        ZIndex = 2,
+					    }, Square)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Dot)
+					    InstanceUtility.Create("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 2 }, Dot)
+
+					    local Hue = InstanceUtility.Create("Frame", {
+					        Size = UDim2.fromOffset(18, 120),
+					        Position = UDim2.new(1, -40, 0, top + 10),
+					        BackgroundColor3 = Color3.new(1, 1, 1),
+					    }, Row)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 9) }, Hue)
+
+					    local Keys = {}
+
+					    for Index = 0, 6 do
+					        table.insert(Keys, ColorSequenceKeypoint.new(Index / 6, Color3.fromHSV(Index / 6, 1, 1)))
+					    end
+
+					    InstanceUtility.Create("UIGradient", { Color = ColorSequence.new(Keys), Rotation = 90 }, Hue)
+
+					    local Mark = InstanceUtility.Create("Frame", {
+					        Size = UDim2.new(1, 6, 0, 4),
+					        AnchorPoint = Vector2.new(0.5, 0.5),
+					        BackgroundColor3 = Color3.new(1, 1, 1),
+					        BorderSizePixel = 0,
+					    }, Hue)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Mark)
+
+					    Picker.Refresh = function()
+					        Picker.Value = Color3.fromHSV(h, s, v)
+					        Swatch.BackgroundColor3 = Picker.Value
+					        Square.BackgroundColor3 = Color3.fromHSV(h, 1, 1)
+					        Dot.Position = UDim2.fromScale(s, 1 - v)
+					        Mark.Position = UDim2.fromScale(0.5, h)
+
+					        if Config.Callback then
+					            task.spawn(Config.Callback, Picker.Value)
+					        end
+					    end
+
+					    Picker.Set = function(Value: Color3)
+					        h, s, v = Value:ToHSV()
+					        Picker.Refresh()
+					    end
+
+					    ControlUtility.Drag(Square, function(x: number, y: number)
+					        s = x
+					        v = 1 - y
+					        Picker.Refresh()
+					    end)
+
+					    ControlUtility.Drag(Hue, function(x: number, y: number)
+					        h = y
+					        Picker.Refresh()
+					    end)
+
+					    Picker.Toggle = function(Open: boolean)
+					        Picker.Open = Open
+					        InstanceUtility.Tween(Row, 0.4, { Size = UDim2.new(1, 0, 0, Open and top + 144 or top) })
+					    end
+
+					    ControlUtility.Head(Row, top).MouseButton1Click:Connect(function()
+					        Picker.Toggle(not Picker.Open)
+					    end)
+
+					    Dot.Position = UDim2.fromScale(s, 1 - v)
+					    Mark.Position = UDim2.fromScale(0.5, h)
+
+					    Picker.Row = Row
+					    ControlUtility.Register(Tab, Config, Picker)
+
+					    return Picker
+					end
+
+					ControlUtility.AddLabel = function(Tab: { [string]: any }, Text: string)
+					    local Label = InstanceUtility.Text(Tab.Container, Text, 13, NightZSettings.Fonts.Medium, NightZSettings.Muted, UDim2.new())
+
+					    Label.AutomaticSize = Enum.AutomaticSize.Y
+					    Label.Size = UDim2.new(1, 0, 0, 0)
+					    Label.TextWrapped = true
+
+					    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 22), PaddingRight = UDim.new(0, 22), PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8) }, Label)
+
+					    return Label
+					end
+
+					ControlUtility.AddKeybind = function(Tab: { [string]: any }, Config: { [string]: any })
+					    local Row = ControlUtility.Row(Tab, Config.Name, Config.Desc)
+					    local Keybind = { Value = Config.Default, Listening = false }
+
+					    local Pill = InstanceUtility.Create("TextLabel", {
+					        AnchorPoint = Vector2.new(1, 0.5),
+					        Position = UDim2.new(1, -22, 0.5, 0),
+					        Size = UDim2.fromOffset(0, 28),
+					        AutomaticSize = Enum.AutomaticSize.X,
+					        BackgroundColor3 = Color3.new(1, 1, 1),
+					        BackgroundTransparency = 0.9,
+					        FontFace = NightZSettings.Fonts.Bold,
+					        Text = "",
+					        TextSize = 13,
+					        TextColor3 = NightZSettings.White,
+					    }, Row)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 8) }, Pill)
+					    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }, Pill)
+
+					    Keybind.Set = function(Value: Enum.KeyCode?)
+					        Keybind.Value = Value
+					        Keybind.Listening = false
+					        Pill.Text = Value and Value.Name or "None"
+					    end
+
+					    Keybind.Press = function(Input: InputObject, Processed: boolean)
+					        if Input.UserInputType ~= Enum.UserInputType.Keyboard then return end
+
+					        if Keybind.Listening then
+					            Keybind.Set(Input.KeyCode ~= Enum.KeyCode.Escape and Input.KeyCode or nil)
+
+					            return
+					        end
+
+					        if Processed then return end
+					        if Input.KeyCode ~= Keybind.Value then return end
+					        if not Config.Callback then return end
+
+					        task.spawn(Config.Callback)
+					    end
+
+					    Row.MouseButton1Click:Connect(function()
+					        Keybind.Listening = true
+					        Pill.Text = "..."
+					    end)
+
+					    table.insert(Tab.Window.Connections, UserInputService.InputBegan:Connect(Keybind.Press))
+
+					    Keybind.Set(Config.Default)
+					    Keybind.Row = Row
+					    ControlUtility.Register(Tab, Config, Keybind)
+
+					    return Keybind
+					end
+
+					TabUtility.CreateContainer = function(Parent: Instance, Slot: number)
+					    local Container = InstanceUtility.Create("ScrollingFrame", {
+					        BackgroundTransparency = 1,
+					        BorderSizePixel = 0,
+					        Position = UDim2.fromScale(Slot, 0),
+					        Size = UDim2.fromScale(1, 1),
+					        CanvasSize = UDim2.new(),
+					        AutomaticCanvasSize = Enum.AutomaticSize.Y,
+					        ScrollBarThickness = 0,
+					        ScrollBarImageTransparency = 1,
+					    }, Parent)
+
+					    InstanceUtility.Create("UIListLayout", { Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder }, Container)
+					    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 2), PaddingRight = UDim.new(0, 2), PaddingTop = UDim.new(0, 2), PaddingBottom = UDim.new(0, 12) }, Container)
+
+					    return Container
+					end
+
+					TabUtility.Select = function(Tab: { [string]: any }, SubTab: { [string]: any })
+					    InstanceUtility.Slide(Tab.Slides, { Position = UDim2.fromScale(-SubTab.Slot, 0) })
+
+					    for _, Other in ipairs(Tab.SubTabs) do
+					        InstanceUtility.Slide(Other.Container, { Position = UDim2.new(Other.Slot, 0, 0, Other == SubTab and 0 or NightZSettings.SlideDrop) })
+					    end
+
+					    for _, Other in ipairs(Tab.SubTabs) do
+					        InstanceUtility.Tween(Other.Pill, 0.25, { BackgroundTransparency = Other == SubTab and 0 or 0.9, BackgroundColor3 = Other == SubTab and NightZSettings.Accent or Color3.new(1, 1, 1) })
+					    end
+					end
+
+					TabUtility.AddSubTab = function(Tab: { [string]: any }, Name: string)
+					    local Pill = InstanceUtility.Create("TextButton", {
+					        AutomaticSize = Enum.AutomaticSize.X,
+					        Size = UDim2.fromOffset(0, 40),
+					        BackgroundColor3 = Color3.new(1, 1, 1),
+					        BackgroundTransparency = 0.9,
+					        AutoButtonColor = false,
+					        FontFace = NightZSettings.Fonts.Bold,
+					        Text = Name,
+					        TextSize = 15,
+					        TextColor3 = Color3.new(1, 1, 1),
+					    }, Tab.Pills)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Pill)
+					    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 22), PaddingRight = UDim.new(0, 22) }, Pill)
+
+					    local SubTab = {
+					        Window = Tab.Window,
+					        Parent = Tab,
+					        Pill = Pill,
+					        Slot = #Tab.SubTabs,
+					        Container = TabUtility.CreateContainer(Tab.Slides, #Tab.SubTabs),
+					        AddSection = SectionUtility.AddSection,
+					        AddToggle = ControlUtility.AddToggle,
+					        AddButton = ControlUtility.AddButton,
+					        AddSlider = ControlUtility.AddSlider,
+					        AddDropdown = ControlUtility.AddDropdown,
+					        AddInput = ControlUtility.AddInput,
+					        AddColor = ControlUtility.AddColor,
+					        AddKeybind = ControlUtility.AddKeybind,
+					        AddLabel = ControlUtility.AddLabel,
+					    }
+
+					    table.insert(Tab.SubTabs, SubTab)
+					    Tab.HasSubTabs = true
+					    Tab.Container.Visible = false
+					    Tab.Clip.Visible = true
+
+					    Pill.MouseButton1Click:Connect(function()
+					        TabUtility.Select(Tab, SubTab)
+					    end)
+
+					    if #Tab.SubTabs == 1 then
+					        TabUtility.Select(Tab, SubTab)
+					    end
+
+					    return SubTab
+					end
+
+					TabUtility.AddCard = function(Window: { [string]: any }, Tab: { [string]: any }, Parent: Instance, Wide: boolean)
+					    local Card = CardUtility.Create(Parent, Wide and UDim2.fromOffset(284, 102) or UDim2.fromOffset(211, 96), UDim2.new())
+					    local Fonts = NightZSettings.Fonts
+
+					    Card.LayoutOrder = Tab.Index
+
+					    if Wide then
+					        CardUtility.Tile(Card, Tab.Icon, UDim2.fromOffset(18, 26))
+					        InstanceUtility.Text(Card, Tab.Name, 19, Fonts.Bold, NightZSettings.White, UDim2.fromOffset(84, 27))
+					        InstanceUtility.Text(Card, Tab.Desc, 13, Fonts.Medium, Color3.fromRGB(160, 160, 168), UDim2.fromOffset(84, 56))
+					        InstanceUtility.Text(Card, string.format("%02d", Tab.Index), 10, Fonts.Bold, Color3.fromRGB(120, 120, 128), UDim2.new(1, -36, 0, 14))
+					    else
+					        InstanceUtility.Text(Card, Tab.Name, 23, Fonts.Heavy, NightZSettings.White, UDim2.fromOffset(20, 15))
+
+					        local Desc = InstanceUtility.Text(Card, Tab.Desc, 13, Fonts.Medium, Color3.fromRGB(175, 165, 168), UDim2.fromOffset(21, 46))
+					        Desc.AutomaticSize = Enum.AutomaticSize.None
+					        Desc.Size = UDim2.fromOffset(112, 40)
+					        Desc.TextWrapped = true
+					        Desc.TextYAlignment = Enum.TextYAlignment.Top
+
+					        InstanceUtility.Icon(Card, Tab.Icon, 36, UDim2.new(1, -56, 0.5, -18), NightZSettings.Accent)
+					    end
+
+					    Card.MouseButton1Click:Connect(function()
+					        PageUtility.Show(Window, Tab.PageName)
+					    end)
+
+					    Card.MouseEnter:Connect(function()
+					        if not Wide then return end
+					        if Window.Current ~= "Page" then return end
+
+					        Window.Hover = Tab.Index
+					        CameraUtility.Go(Window, { PageUtility.GetPose(Window, "Page") })
+					    end)
+
+					    return Card
+					end
+
+					WindowUtility.AddTab = function(Window: { [string]: any }, Config: { [string]: any })
+					    local Fonts = NightZSettings.Fonts
+					    local Index = #Window.Tabs + 1
+					    local PageName = "Tab" .. Index
+					    local Page = PageUtility.Create(Window, PageName)
+
+					    local Tab = {
+					        Window = Window,
+					        Name = string.upper(Config.Name),
+					        Desc = Config.Desc or "",
+					        Icon = Config.Icon or "settings",
+					        Index = Index,
+					        PageName = PageName,
+					        Page = Page,
+					        SubTabs = {},
+					        HasSubTabs = false,
+					        AddSubTab = TabUtility.AddSubTab,
+					        AddSection = SectionUtility.AddSection,
+					        AddToggle = ControlUtility.AddToggle,
+					        AddButton = ControlUtility.AddButton,
+					        AddSlider = ControlUtility.AddSlider,
+					        AddDropdown = ControlUtility.AddDropdown,
+					        AddInput = ControlUtility.AddInput,
+					        AddColor = ControlUtility.AddColor,
+					        AddKeybind = ControlUtility.AddKeybind,
+					        AddLabel = ControlUtility.AddLabel,
+					    }
+
+					    local Back = InstanceUtility.Create("TextButton", {
+					        Size = UDim2.fromOffset(44, 44),
+					        Position = UDim2.fromOffset(42, 132),
+					        BackgroundColor3 = Color3.new(1, 1, 1),
+					        BackgroundTransparency = 0.9,
+					        AutoButtonColor = false,
+					        Text = "",
+					    }, Page)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Back)
+					    InstanceUtility.Icon(Back, "arrow-left", 22, UDim2.fromOffset(11, 11), NightZSettings.White)
+					    InstanceUtility.Text(Page, "P A G E   /   " .. Tab.Name, 11, Fonts.Bold, NightZSettings.Accent, UDim2.fromOffset(102, 132))
+					    InstanceUtility.Text(Page, Tab.Name, 32, Fonts.Heavy, NightZSettings.White, UDim2.fromOffset(100, 146))
+
+					    Tab.Pills = InstanceUtility.Create("Frame", {
+					        BackgroundTransparency = 1,
+					        Position = UDim2.fromOffset(42, 204),
+					        Size = UDim2.fromOffset(880, 40),
+					    }, Page)
+
+					    InstanceUtility.Create("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, Tab.Pills)
+
+					    Tab.Container = TabUtility.CreateContainer(Page, 0)
+					    Tab.Container.Position = UDim2.fromOffset(40, 204)
+					    Tab.Container.Size = UDim2.fromOffset(880, 430)
+
+					    Tab.Clip = InstanceUtility.Create("Frame", {
+					        BackgroundTransparency = 1,
+					        Position = UDim2.fromOffset(40, 262),
+					        Size = UDim2.fromOffset(880, 372),
+					        ClipsDescendants = true,
+					        Visible = false,
+					    }, Page)
+
+					    Tab.Slides = InstanceUtility.Create("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }, Tab.Clip)
+					    Page.Visible = false
+
+					    Back.MouseButton1Click:Connect(function()
+					        PageUtility.Show(Window, "Page")
+					    end)
+
+					    table.insert(Window.Tabs, Tab)
+					    Window.TabByPage[PageName] = Tab
+
+					    TabUtility.AddCard(Window, Tab, Window.Quick, false)
+					    TabUtility.AddCard(Window, Tab, Window.Grid, true)
+
+					    return Tab
+					end
+
+					WindowUtility.Dialog = function(Window: { [string]: any }, Config: { [string]: any })
+					    local Fonts = NightZSettings.Fonts
+					    local Dialog = {}
+
+					    local Shade = InstanceUtility.Create("TextButton", {
+					        Size = UDim2.fromScale(1, 1),
+					        BackgroundColor3 = Color3.new(0, 0, 0),
+					        BackgroundTransparency = 1,
+					        AutoButtonColor = false,
+					        Text = "",
+					        ZIndex = 40,
+					    }, Window.Main)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 56) }, Shade)
+
+					    local Card = InstanceUtility.Create("Frame", {
+					        AnchorPoint = Vector2.new(0.5, 0.5),
+					        Position = UDim2.fromScale(0.5, 1.5),
+					        Size = UDim2.fromOffset(460, 0),
+					        AutomaticSize = Enum.AutomaticSize.Y,
+					        BackgroundColor3 = NightZSettings.Surface,
+					    }, Shade)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 26) }, Card)
+					    InstanceUtility.Create("UIListLayout", { Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder }, Card)
+					    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 28), PaddingRight = UDim.new(0, 28), PaddingTop = UDim.new(0, 26), PaddingBottom = UDim.new(0, 24) }, Card)
+
+					    local Stroke = InstanceUtility.Create("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 1.5 }, Card)
+
+					    InstanceUtility.Create("UIGradient", {
+					        Color = ColorSequence.new(Color3.fromRGB(255, 52, 46)),
+					        Rotation = 35,
+					        Transparency = NumberSequence.new({
+					            NumberSequenceKeypoint.new(0, 0.15),
+					            NumberSequenceKeypoint.new(0.8, 1),
+					            NumberSequenceKeypoint.new(1, 1),
+					        }),
+					    }, Stroke)
+
+					    local title = Config.Title or "DUBO HUB"
+					    InstanceUtility.Text(Card, if string.find(title, "[\128-\255]") then title else string.upper(title), 22, Fonts.Heavy, NightZSettings.White, UDim2.new())
+
+					    local Content = InstanceUtility.Text(Card, Config.Content or "", 15, Fonts.Medium, NightZSettings.Muted, UDim2.new())
+					    Content.AutomaticSize = Enum.AutomaticSize.Y
+					    Content.Size = UDim2.new(1, 0, 0, 0)
+					    Content.TextWrapped = true
+					    Content.LayoutOrder = 1
+
+					    local Buttons = InstanceUtility.Create("Frame", {
+					        Size = UDim2.new(1, 0, 0, 54),
+					        BackgroundTransparency = 1,
+					        LayoutOrder = 2,
+					    }, Card)
+
+					    InstanceUtility.Create("UIListLayout", {
+					        FillDirection = Enum.FillDirection.Horizontal,
+					        HorizontalAlignment = Enum.HorizontalAlignment.Right,
+					        VerticalAlignment = Enum.VerticalAlignment.Bottom,
+					        Padding = UDim.new(0, 10),
+					        SortOrder = Enum.SortOrder.LayoutOrder,
+					    }, Buttons)
+
+					    Dialog.Close = function()
+					        InstanceUtility.Slide(Card, { Position = UDim2.fromScale(0.5, 1.5) })
+					        InstanceUtility.Tween(Shade, 0.5, { BackgroundTransparency = 1 })
+					        task.delay(0.6, Shade.Destroy, Shade)
+					    end
+
+					    for Order, Info in ipairs(Config.Buttons or { { Name = "OK", Primary = true } }) do
+					        local Button = InstanceUtility.Create("TextButton", {
+					            AutomaticSize = Enum.AutomaticSize.X,
+					            Size = UDim2.fromOffset(0, 42),
+					            BackgroundColor3 = Info.Primary and NightZSettings.Accent or Color3.new(1, 1, 1),
+					            BackgroundTransparency = Info.Primary and 0 or 0.9,
+					            AutoButtonColor = false,
+					            FontFace = Fonts.Bold,
+					            Text = Info.Name,
+					            TextSize = 15,
+					            TextColor3 = NightZSettings.White,
+					            LayoutOrder = Order,
+					        }, Buttons)
+
+					        InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Button)
+					        InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 24), PaddingRight = UDim.new(0, 24) }, Button)
+
+					        Button.MouseButton1Click:Connect(function()
+					            Dialog.Close()
+
+					            if Info.Callback then
+					                task.spawn(Info.Callback)
+					            end
+					        end)
+					    end
+
+					    InstanceUtility.Tween(Shade, 0.5, { BackgroundTransparency = 0.3 })
+					    InstanceUtility.Slide(Card, { Position = UDim2.fromScale(0.5, 0.5) })
+
+					    return Dialog
+					end
+
+					WindowUtility.Notify = function(Window: { [string]: any }, Config: { [string]: any })
+					    local Slot = InstanceUtility.Create("Frame", {
+					        Size = UDim2.new(1, 0, 0, 82),
+					        BackgroundTransparency = 1,
+					    }, Window.Toasts)
+
+					    local Card = InstanceUtility.Create("Frame", {
+					        Size = UDim2.fromScale(1, 1),
+					        Position = UDim2.fromScale(1.3, 0),
+					        BackgroundColor3 = NightZSettings.Surface,
+					    }, Slot)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 20) }, Card)
+
+					    local Stroke = InstanceUtility.Create("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 1.5 }, Card)
+
+					    InstanceUtility.Create("UIGradient", {
+					        Color = ColorSequence.new(Color3.fromRGB(255, 52, 46)),
+					        Transparency = NumberSequence.new({
+					            NumberSequenceKeypoint.new(0, 0.15),
+					            NumberSequenceKeypoint.new(0.8, 1),
+					            NumberSequenceKeypoint.new(1, 1),
+					        }),
+					    }, Stroke)
+
+					    InstanceUtility.Text(Card, string.upper(Config.Title or "DUBO HUB"), 16, NightZSettings.Fonts.Heavy, NightZSettings.White, UDim2.fromOffset(20, 16))
+
+					    local Content = InstanceUtility.Text(Card, Config.Content or "", 13, NightZSettings.Fonts.Medium, NightZSettings.Muted, UDim2.fromOffset(20, 40))
+					    Content.AutomaticSize = Enum.AutomaticSize.None
+					    Content.Size = UDim2.new(1, -40, 0, 32)
+					    Content.TextWrapped = true
+					    Content.TextYAlignment = Enum.TextYAlignment.Top
+					    Content.TextTruncate = Enum.TextTruncate.AtEnd
+
+					    InstanceUtility.Slide(Card, { Position = UDim2.new() })
+
+					    task.delay(Config.Time or 4, function()
+					        InstanceUtility.Slide(Card, { Position = UDim2.fromScale(1.3, 0) })
+					        task.delay(0.8, Slot.Destroy, Slot)
+					    end)
+					end
+
+					ConfigUtility.Pack = function(Control: { [string]: any })
+					    local Value = Control.Value
+
+					    if typeof(Value) == "Color3" then return { Color = Value:ToHex() } end
+					    if typeof(Value) == "EnumItem" then return { Key = Value.Name } end
+
+					    return Value
+					end
+
+					ConfigUtility.Unpack = function(Value: any)
+					    if type(Value) ~= "table" then return Value end
+					    if Value.Color then return Color3.fromHex(Value.Color) end
+					    if Value.Key then return Enum.KeyCode[Value.Key] end
+
+					    return Value
+					end
+
+					ConfigUtility.Save = function(Window: { [string]: any }, Name: string)
+					    if not writefile then return end
+
+					    local out = {}
+
+					    for Flag, Control in pairs(Window.Flags) do
+					        if not Control.NoSave then
+					            out[Flag] = ConfigUtility.Pack(Control)
+					        end
+					    end
+
+					    if not isfolder(NightZSettings.Folder) then
+					        makefolder(NightZSettings.Folder)
+					    end
+
+					    writefile(NightZSettings.Folder .. "/" .. Name .. ".json", HttpService:JSONEncode(out))
+
+					    return true
+					end
+
+					ConfigUtility.Load = function(Window: { [string]: any }, Name: string)
+					    if not readfile then return end
+					    if not isfile(NightZSettings.Folder .. "/" .. Name .. ".json") then return end
+
+					    local ok, data = pcall(HttpService.JSONDecode, HttpService, readfile(NightZSettings.Folder .. "/" .. Name .. ".json"))
+					    if not ok then return end
+
+					    for Flag, Value in pairs(data) do
+					        if Window.Flags[Flag] and not Window.Flags[Flag].NoSave then
+					            Window.Flags[Flag].Set(ConfigUtility.Unpack(Value))
+					        end
+					    end
+
+					    return true
+					end
+
+					WindowUtility.SetOpen = function(Window: { [string]: any }, Open: boolean)
+					    Window.Open = Open
+					    Window.Home = if Open then Window.Home or Window.Main.Position else Window.Main.Position
+					    Window.Main.Visible = true
+
+					    local Tween = TweenService:Create(Window.Main, TweenInfo.new(0.45, Enum.EasingStyle.Back, Open and Enum.EasingDirection.Out or Enum.EasingDirection.In), {
+					        Position = Open and Window.Home or Window.Home + UDim2.fromScale(0, 1.2),
+					    })
+
+					    Window.Sliding = true
+
+					    Tween.Completed:Connect(function()
+					        Window.Sliding = false
+					        if Window.Open then return end
+
+					        Window.Main.Visible = false
+					    end)
+
+					    Tween:Play()
+					    InstanceUtility.Tween(Window.ToggleStroke, 0.3, { Transparency = Open and 0.2 or 0.6 })
+					end
+
+					WindowUtility.BuildToggle = function(Window: { [string]: any })
+					    local Button = InstanceUtility.Create("ImageButton", {
+					        Name = "Toggle",
+					        AnchorPoint = Vector2.new(0.5, 0.5),
+					        Position = UDim2.new(0, 70, 0, 110),
+					        Size = UDim2.fromOffset(58, 58),
+					        BackgroundColor3 = NightZSettings.Black,
+					        AutoButtonColor = false,
+					        Image = "",
+					        ZIndex = 10,
+					    }, Window.Gui)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Button)
+
+					    Window.ToggleStroke = InstanceUtility.Create("UIStroke", {
+					        Color = NightZSettings.Accent,
+					        Thickness = 2,
+					        Transparency = 0.2,
+					    }, Button)
+
+					    InstanceUtility.Create("ImageLabel", {
+					        AnchorPoint = Vector2.new(0.5, 0.5),
+					        Position = UDim2.fromScale(0.5, 0.5),
+					        Size = UDim2.fromScale(0.72, 0.72),
+					        BackgroundTransparency = 1,
+					        Image = NightZSettings.Logo,
+					        ZIndex = 11,
+					    }, Button)
+
+					    local Scale = InstanceUtility.Create("UIScale", { Scale = 1 }, Button)
+					    local origin
+					    local start
+					    local moved = false
+
+					    Button.InputBegan:Connect(function(Input: InputObject)
+					        if Input.UserInputType ~= Enum.UserInputType.MouseButton1 and Input.UserInputType ~= Enum.UserInputType.Touch then return end
+
+					        origin = Input.Position
+					        start = Button.Position
+					        moved = false
+					        InstanceUtility.Tween(Scale, 0.15, { Scale = 0.9 })
+					    end)
+
+					    table.insert(Window.Connections, UserInputService.InputChanged:Connect(function(Input: InputObject)
+					        if not origin then return end
+					        if Input.UserInputType ~= Enum.UserInputType.MouseMovement and Input.UserInputType ~= Enum.UserInputType.Touch then return end
+
+					        local d = Input.Position - origin
+
+					        if d.Magnitude > 6 then
+					            moved = true
+					        end
+
+					        if not moved then return end
+
+					        Button.Position = UDim2.new(start.X.Scale, start.X.Offset + d.X, start.Y.Scale, start.Y.Offset + d.Y)
+					    end))
+
+					    table.insert(Window.Connections, UserInputService.InputEnded:Connect(function(Input: InputObject)
+					        if not origin then return end
+					        if Input.UserInputType ~= Enum.UserInputType.MouseButton1 and Input.UserInputType ~= Enum.UserInputType.Touch then return end
+
+					        origin = nil
+					        InstanceUtility.Tween(Scale, 0.2, { Scale = 1 })
+
+					        if moved then return end
+
+					        WindowUtility.SetOpen(Window, not Window.Open)
+					    end))
+
+					    Window.ToggleButton = Button
+					end
+
+					WindowUtility.Fit = function(Window: { [string]: any })
+					    local Viewport = workspace.CurrentCamera.ViewportSize
+					    local Size = NightZSettings.Size
+
+					    Window.Scale.Scale = math.min(NightZSettings.Scale, (Viewport.X - 24) / Size.X, (Viewport.Y - 24) / Size.Y)
+					end
+
+					WindowUtility.MovePill = function(Window: { [string]: any }, Name: string)
+					    local Button = Window.NavButtons[Name]
+					    local s = Window.Scale.Scale
+
+					    InstanceUtility.Tween(Window.NavPill, 0.55, {
+					        Position = UDim2.fromOffset((Button.AbsolutePosition.X - Window.NavList.AbsolutePosition.X) / s, 0),
+					        Size = UDim2.fromOffset(Button.AbsoluteSize.X / s, 40),
+					    })
+					end
+
+					WindowUtility.BuildTop = function(Window: { [string]: any }, Config: { [string]: any })
+					    local Fonts = NightZSettings.Fonts
+
+					    local Top = InstanceUtility.Create("Frame", {
+					        Name = "Top",
+					        Size = UDim2.new(1, 0, 0, 104),
+					        BackgroundTransparency = 1,
+					        ZIndex = 6,
+					    }, Window.Main)
+
+					    InstanceUtility.Create("ImageLabel", {
+					        BackgroundTransparency = 1,
+					        Size = UDim2.fromOffset(64, 64),
+					        Position = UDim2.fromOffset(30, 26),
+					        Image = NightZSettings.Logo,
+					    }, Top)
+
+					    InstanceUtility.Text(Top, Config.Title or "DUBO HUB", 25, Fonts.Heavy, NightZSettings.White, UDim2.fromOffset(104, 32))
+					    InstanceUtility.Text(Top, Config.SubTitle or "B L O X  F R U I T S", 12, Fonts.Bold, NightZSettings.Accent, UDim2.fromOffset(106, 64))
+
+					    local Nav = InstanceUtility.Create("Frame", {
+					        BackgroundColor3 = Color3.new(1, 1, 1),
+					        BackgroundTransparency = 0.93,
+					        AnchorPoint = Vector2.new(1, 0),
+					        Position = UDim2.new(1, -40, 0, 30),
+					        Size = UDim2.fromOffset(0, 52),
+					        AutomaticSize = Enum.AutomaticSize.X,
+					    }, Top)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Nav)
+					    InstanceUtility.Create("UIStroke", { Color = Color3.new(1, 1, 1), Transparency = 0.88 }, Nav)
+					    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6), PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 6) }, Nav)
+
+					    Window.NavPill = InstanceUtility.Create("Frame", {
+					        Size = UDim2.fromOffset(0, 40),
+					        BackgroundColor3 = NightZSettings.Accent,
+					    }, Nav)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Window.NavPill)
+
+					    Window.NavList = InstanceUtility.Create("Frame", {
+					        BackgroundTransparency = 1,
+					        Size = UDim2.fromOffset(0, 40),
+					        AutomaticSize = Enum.AutomaticSize.X,
+					        ZIndex = 2,
+					    }, Nav)
+
+					    InstanceUtility.Create("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, SortOrder = Enum.SortOrder.LayoutOrder }, Window.NavList)
+
+					    for Order, Name in ipairs({ "Home", "Page", "About" }) do
+					        local Button = InstanceUtility.Create("TextButton", {
+					            AutomaticSize = Enum.AutomaticSize.X,
+					            Size = UDim2.fromOffset(0, 40),
+					            BackgroundTransparency = 1,
+					            AutoButtonColor = false,
+					            FontFace = Fonts.Bold,
+					            Text = Name,
+					            TextSize = 18,
+					            TextColor3 = Name == "Home" and Color3.new(1, 1, 1) or NightZSettings.Muted,
+					            LayoutOrder = Order,
+					        }, Window.NavList)
+
+					        InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 22), PaddingRight = UDim.new(0, 22) }, Button)
+
+					        Button.MouseButton1Click:Connect(function()
+					            PageUtility.Show(Window, Name)
+					        end)
+
+					        Window.NavButtons[Name] = Button
+					    end
+
+					    task.delay(0.2, WindowUtility.MovePill, Window, "Home")
+
+					    local origin
+					    local start
+
+					    Top.InputBegan:Connect(function(Input: InputObject)
+					        if Input.UserInputType ~= Enum.UserInputType.MouseButton1 then return end
+
+					        origin = Input.Position
+					        start = Window.Main.Position
+					    end)
+
+					    Window.DragEnd = UserInputService.InputEnded:Connect(function(Input: InputObject)
+					        if Input.UserInputType ~= Enum.UserInputType.MouseButton1 then return end
+
+					        origin = nil
+					    end)
+
+					    Window.DragMove = UserInputService.InputChanged:Connect(function(Input: InputObject)
+					        if not origin then return end
+					        if Input.UserInputType ~= Enum.UserInputType.MouseMovement then return end
+
+					        local d = Input.Position - origin
+					        Window.Main.Position = UDim2.new(start.X.Scale, start.X.Offset + d.X, start.Y.Scale, start.Y.Offset + d.Y)
+					    end)
+					end
+
+					WindowUtility.BuildStage = function(Window: { [string]: any })
+					    local Main = Window.Main
+
+					    Window.GlowImage = InstanceUtility.Create("ImageLabel", {
+					        BackgroundTransparency = 1,
+					        AnchorPoint = Vector2.new(0.5, 0.5),
+					        Position = UDim2.fromScale(0.5, 0.5),
+					        Size = UDim2.fromScale(1.08, 1.08),
+					        Image = "",
+					        ImageTransparency = 1,
+					        ZIndex = 1,
+					    }, Main)
+
+					    Window.Ghost = InstanceUtility.Create("TextLabel", {
+					        BackgroundTransparency = 1,
+					        Size = UDim2.fromOffset(520, 110),
+					        Position = UDim2.fromOffset(24, 180),
+					        FontFace = NightZSettings.Fonts.Heavy,
+					        Text = "DUBO HUB",
+					        TextSize = 92,
+					        TextColor3 = Color3.fromRGB(120, 90, 255),
+					        TextTransparency = 0.88,
+					        ZIndex = 2,
+					    }, Main)
+
+					    Window.Viewport = InstanceUtility.Create("ViewportFrame", {
+					        BackgroundTransparency = 1,
+					        Size = UDim2.fromScale(1, 1),
+					        Ambient = Color3.new(1, 1, 1),
+					        LightColor = Color3.new(0, 0, 0),
+					        LightDirection = Vector3.new(0, -1, 0),
+					        ImageTransparency = 1,
+					        ZIndex = 3,
+					    }, Main)
+
+					    Window.Dim = InstanceUtility.Create("Frame", {
+					        Size = UDim2.fromScale(1, 1),
+					        BackgroundColor3 = Color3.fromRGB(4, 4, 5),
+					        BackgroundTransparency = 1,
+					        BorderSizePixel = 0,
+					        ZIndex = 4,
+					    }, Main)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 56) }, Window.Dim)
+					end
+
+					LanguageUtility.Translate = function(Window: { [string]: any }, Item: Instance)
+					    if not Item:IsA("TextLabel") and not Item:IsA("TextButton") then return end
+
+					    local english = Item:GetAttribute("En")
+					    if not english then
+					        english = Item.Text
+					        if not (Window.Dictionary or {})[english] then return end
+
+					        Item:SetAttribute("En", english)
+					    end
+
+					    local vietnamese = (Window.Dictionary or {})[english]
+					    Item.Text = if Window.Language == "Tiếng Việt" and vietnamese then vietnamese else english
+					end
+
+					LanguageUtility.Say = function(Text: string)
+					    local Window = LanguageUtility.Window
+					    if not Window or Window.Language ~= "Tiếng Việt" then return Text end
+
+					    local parts = {}
+
+					    for part in string.gmatch(Text, "[^,]+") do
+					        part = string.gsub(part, "^%s+", "")
+					        table.insert(parts, (Window.Dictionary or {})[part] or part)
+					    end
+
+					    return table.concat(parts, ", ")
+					end
+
+					LanguageUtility.Apply = function(Window: { [string]: any })
+					    for _, Item in Window.Gui:GetDescendants() do
+					        LanguageUtility.Translate(Window, Item)
+					    end
+
+					    for Dropdown in LanguageUtility.Dropdowns do
+					        pcall(Dropdown.Refresh)
+					    end
+					end
+
+					DeviceUtility.Read = function()
+					    local ok, kind = pcall(function()
+					        return HttpService:JSONDecode(readfile(NightZSettings.DevicePath)).Device
+					    end)
+
+					    return if ok and (kind == "Strong" or kind == "Weak") then kind else nil
+					end
+
+					DeviceUtility.Apply = function(Window: { [string]: any }, Kind: string)
+					    pcall(function()
+					        if not isfolder("DUBO") then
+					            makefolder("DUBO")
+					        end
+
+					        writefile(NightZSettings.DevicePath, HttpService:JSONEncode({ Device = Kind }))
+					    end)
+
+					    DeviceUtility.Blur(Window, false)
+					    Window.Lite = Kind == "Weak"
+					    Window.Banner.Visible = Window.Lite
+					    Window.Settled = nil
+					    Window.Queue = {}
+
+					    IntroUtility.Prepare(Window)
+					    task.spawn(IntroUtility.Play, Window)
+					end
+
+					DeviceUtility.Blur = function(Window: { [string]: any }, On: boolean)
+					    if On and not Window.SetupBlur then
+					        Window.SetupBlur = Instance.new("BlurEffect")
+					        Window.SetupBlur.Size = 0
+					        Window.SetupBlur.Parent = game:GetService("Lighting")
+					        TweenService:Create(Window.SetupBlur, TweenInfo.new(0.5), { Size = 14 }):Play()
+					    elseif not On and Window.SetupBlur then
+					        local Blur = Window.SetupBlur
+					        Window.SetupBlur = nil
+					        TweenService:Create(Blur, TweenInfo.new(0.6), { Size = 0 }):Play()
+					        task.delay(0.7, Blur.Destroy, Blur)
+					    end
+					end
+
+					DeviceUtility.Ask = function(Window: { [string]: any }, Config: { [string]: any }, Device: string?)
+					    if not Config.Language and Config.OnLanguage then
+					        DeviceUtility.Blur(Window, true)
+					        WindowUtility.Dialog(Window, {
+					            Title = "LANGUAGE / NGÔN NGỮ",
+					            Content = "Pick the hub language.\\nChọn ngôn ngữ cho hub.",
+					            Buttons = {
+					                { Name = "English", Callback = function()
+					                    Config.Language = "English"
+					                    pcall(Config.OnLanguage, "English")
+					                    DeviceUtility.Ask(Window, Config, Device)
+					                end },
+					                { Name = "Tiếng Việt", Primary = true, Callback = function()
+					                    Config.Language = "Tiếng Việt"
+					                    pcall(Config.OnLanguage, "Tiếng Việt")
+					                    DeviceUtility.Ask(Window, Config, Device)
+					                end },
+					            },
+					        })
+					        return
+					    end
+
+					    DeviceUtility.Blur(Window, false)
+					    Window.Lite = true
+					    Window.Banner.Visible = false
+					    task.spawn(IntroUtility.Play, Window)
+					end
+
+					IntroUtility.Prepare = function(Window: { [string]: any })
+					    Window.Pose = CameraUtility.Copy(NightZSettings.Poses.Intro)
+					    Window.Goal = NightZSettings.Poses.Intro
+					    Window.Viewport.Ambient = Color3.new(0, 0, 0)
+					    Window.Viewport.ImageTransparency = 1
+					    Window.Main.BackgroundColor3 = Color3.new(0, 0, 0)
+					    Window.Layout.Position = UDim2.fromScale(0, 1)
+					    Window.Main.Top.Position = UDim2.fromOffset(0, -120)
+					    Window.Ghost.TextTransparency = 1
+					    Window.GlowImage.ImageTransparency = 1
+					    Window.Topo.ImageTransparency = 1
+					end
+
+					IntroUtility.AddCover = function(Window: { [string]: any }, Sign: number)
+					    local side = if Sign > 0 then 1 else 0
+
+					    local Cover = InstanceUtility.Create("Frame", {
+					        AnchorPoint = Vector2.new(side, 0),
+					        BackgroundColor3 = Color3.new(0, 0, 0),
+					        BorderSizePixel = 0,
+					        Position = UDim2.fromScale(side, 0),
+					        Size = UDim2.fromScale(0.5, 1),
+					        ZIndex = 4,
+					    }, Window.Main)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 56) }, Cover)
+
+					    TweenService:Create(Cover, TweenInfo.new(NightZSettings.IntroWipe, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+					        Size = UDim2.fromScale(0.17, 1),
+					    }):Play()
+
+					    task.delay(NightZSettings.IntroWipe, function()
+					        TweenService:Create(Cover, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+					            Size = UDim2.fromScale(0, 1),
+					        }):Play()
+					    end)
+
+					    return Cover
+					end
+
+					IntroUtility.Finish = function(Window: { [string]: any })
+					    InstanceUtility.Slide(Window.Layout, { Position = UDim2.fromScale(-PageUtility.GetSlot(Window.Current), 0) })
+					    InstanceUtility.Slide(Window.Main.Top, { Position = UDim2.new() })
+					    InstanceUtility.Tween(Window.Main, 1.2, { BackgroundColor3 = NightZSettings.Black })
+					    InstanceUtility.Tween(Window.Ghost, 1.2, { TextTransparency = 0.74 })
+					    InstanceUtility.Tween(Window.GlowImage, 1.2, { ImageTransparency = 0.35 })
+					    InstanceUtility.Tween(Window.Topo, 1.2, { ImageTransparency = 0.8 })
+					end
+
+					IntroUtility.Play = function(Window: { [string]: any })
+					    if not Window.Lite and not Window.Car then
+					        CarUtility.Load(Window)
+					    end
+
+					    if not Window.Car or Window.Lite then
+					        IntroUtility.Finish(Window)
+
+					        return
+					    end
+
+					    local Covers = { IntroUtility.AddCover(Window, 1), IntroUtility.AddCover(Window, -1) }
+
+					    Window.Viewport.ImageTransparency = 0
+					    task.wait(NightZSettings.IntroWipe + NightZSettings.IntroHold)
+
+					    for _, Cover in ipairs(Covers) do
+					        Cover:Destroy()
+					    end
+
+					    CameraUtility.Go(Window, { NightZSettings.Poses.IntroNear })
+					    InstanceUtility.Tween(Window.Viewport, NightZSettings.IntroReveal, { Ambient = Color3.new(1, 1, 1) })
+					    task.wait(NightZSettings.IntroReveal * 0.7)
+
+					    CameraUtility.Go(Window, { NightZSettings.Poses.Home })
+					    task.wait(0.55)
+
+					    IntroUtility.Finish(Window)
+					end
+
+					NightZ.CreateWindow = function(Config: { [string]: any })
+					    local Window = {
+					        Pages = {},
+					        Tabs = {},
+					        TabByPage = {},
+					        NavButtons = {},
+					        Flags = {},
+					        Index = {},
+					        Connections = {},
+					        Current = "Home",
+					        Open = true,
+					        Hover = 1,
+					        Queue = {},
+					        Speed = 1.5,
+					        Pose = CameraUtility.Copy(NightZSettings.Poses.Home),
+					        Goal = NightZSettings.Poses.Home,
+					        AddTab = WindowUtility.AddTab,
+					    }
+
+					    LanguageUtility.Window = Window
+
+					    Window.Gui = InstanceUtility.Create("ScreenGui", {
+					        Name = game:GetService("HttpService"):GenerateGUID(false):gsub("-", ""):sub(1, 12),
+					        ResetOnSpawn = false,
+					        IgnoreGuiInset = true,
+					        ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+					        DisplayOrder = 9999,
+					    }, InstanceUtility.GetHost(Config.NoGethui))
+
+					    Window.Toasts = InstanceUtility.Create("Frame", {
+					        AnchorPoint = Vector2.new(1, 1),
+					        Position = UDim2.new(1, -24, 1, -24),
+					        Size = UDim2.fromOffset(340, 600),
+					        BackgroundTransparency = 1,
+					        ZIndex = 5,
+					    }, Window.Gui)
+
+					    InstanceUtility.Create("UIListLayout", { Padding = UDim.new(0, 10), VerticalAlignment = Enum.VerticalAlignment.Bottom, SortOrder = Enum.SortOrder.LayoutOrder }, Window.Toasts)
+
+					    Window.Main = InstanceUtility.Create("Frame", {
+					        AnchorPoint = Vector2.new(0.5, 0.5),
+					        Position = UDim2.fromScale(0.5, 0.5),
+					        Size = UDim2.fromOffset(NightZSettings.Size.X, NightZSettings.Size.Y),
+					        BackgroundColor3 = NightZSettings.Black,
+					        ClipsDescendants = true,
+					    }, Window.Gui)
+
+					    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 56) }, Window.Main)
+					    local MainStroke = InstanceUtility.Create("UIStroke", {
+					        Color = Color3.new(1, 1, 1),
+					        Thickness = 2,
+					        Transparency = 0.12,
+					        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					    }, Window.Main)
+					    local MainRainbow = InstanceUtility.Create("UIGradient", {
+					        Color = ColorSequence.new({
+					            ColorSequenceKeypoint.new(0.00, Color3.fromRGB(255, 55, 95)),
+					            ColorSequenceKeypoint.new(0.17, Color3.fromRGB(255, 170, 55)),
+					            ColorSequenceKeypoint.new(0.34, Color3.fromRGB(245, 245, 70)),
+					            ColorSequenceKeypoint.new(0.51, Color3.fromRGB(65, 235, 125)),
+					            ColorSequenceKeypoint.new(0.68, Color3.fromRGB(55, 175, 255)),
+					            ColorSequenceKeypoint.new(0.85, Color3.fromRGB(165, 85, 255)),
+					            ColorSequenceKeypoint.new(1.00, Color3.fromRGB(255, 55, 95)),
+					        }),
+					    }, MainStroke)
+
+					    Window.Scale = InstanceUtility.Create("UIScale", { Scale = NightZSettings.Scale }, Window.Main)
+					    WindowUtility.Fit(Window)
+					    table.insert(Window.Connections, workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+					        WindowUtility.Fit(Window)
+					    end))
+
+					    Window.Topo = InstanceUtility.Create("ImageLabel", {
+					        Size = UDim2.fromScale(1, 1),
+					        BackgroundTransparency = 1,
+					        Image = NightZSettings.Topo,
+					        ImageColor3 = Color3.fromRGB(255, 120, 120),
+					        ImageTransparency = 1,
+					        ScaleType = Enum.ScaleType.Crop,
+					    }, Window.Main)
+
+					    WindowUtility.BuildStage(Window)
+					    Window.Layout = InstanceUtility.Create("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 5 }, Window.Main)
+
+					    PageUtility.BuildHome(Window)
+					    PageUtility.BuildPage(Window)
+					    PageUtility.BuildAbout(Window, Config)
+					    WindowUtility.BuildTop(Window, Config)
+
+					    local device = DeviceUtility.Read()
+					    Window.Lite = device == "Weak"
+					    Window.Banner.Visible = Window.Lite
+
+					    IntroUtility.Prepare(Window)
+
+					    task.defer(DeviceUtility.Ask, Window, Config, device)
+
+					    Window.Step = RunService.Heartbeat:Connect(function(dt: number)
+					        CameraUtility.Step(Window, dt)
+					    end)
+
+					    Window.SetDevice = function(Kind: string)
+					        DeviceUtility.Apply(Window, Kind)
+					    end
+
+					    Window.Restart = function()
+					        Config.Language = nil
+					        pcall(delfile, NightZSettings.DevicePath)
+					        IntroUtility.Prepare(Window)
+					        DeviceUtility.Ask(Window, Config, nil)
+					    end
+
+					    Window.SetLanguage = function(Language: string)
+					        Window.Language = Language
+					        LanguageUtility.Apply(Window)
+					    end
+
+					    Window.LanguageHook = Window.Gui.DescendantAdded:Connect(function(Item: Instance)
+					        if Window.Language ~= "Tiếng Việt" then return end
+
+					        task.defer(LanguageUtility.Translate, Window, Item)
+					    end)
+
+					    Window.Key = UserInputService.InputBegan:Connect(function(Input: InputObject, Processed: boolean)
+					        if Processed then return end
+					        if Input.KeyCode ~= NightZSettings.ToggleKey then return end
+
+					        WindowUtility.SetOpen(Window, not Window.Open)
+					    end)
+
+					    WindowUtility.BuildToggle(Window)
+					    local ToggleRainbow = InstanceUtility.Create("UIGradient", {
+					        Color = MainRainbow.Color,
+					    }, Window.ToggleStroke)
+					    table.insert(Window.Connections, RunService.Heartbeat:Connect(function(dt: number)
+					        MainRainbow.Rotation = (MainRainbow.Rotation + dt * 70) % 360
+					        ToggleRainbow.Rotation = (ToggleRainbow.Rotation + dt * 70) % 360
+					    end))
+
+					    Window.SetOpen = function(Open: boolean)
+					        WindowUtility.SetOpen(Window, Open)
+					    end
+
+					    Window.Show = function(Name: string)
+					        PageUtility.Show(Window, Name)
+					    end
+
+					    Window.Notify = function(Info: { [string]: any })
+					        WindowUtility.Notify(Window, Info)
+					    end
+
+					    Window.Save = function(Name: string)
+					        return ConfigUtility.Save(Window, Name)
+					    end
+
+					    Window.Load = function(Name: string)
+					        return ConfigUtility.Load(Window, Name)
+					    end
+
+					    Window.Dialog = function(Info: { [string]: any })
+					        return WindowUtility.Dialog(Window, Info)
+					    end
+
+					    Window.Destroy = function()
+					        if Window.SetupBlur then
+					            Window.SetupBlur:Destroy()
+					        end
+
+					        Window.LanguageHook:Disconnect()
+					        Window.Step:Disconnect()
+					        Window.Key:Disconnect()
+					        Window.DragEnd:Disconnect()
+					        Window.DragMove:Disconnect()
+
+					        for _, Connection in ipairs(Window.Connections) do
+					            Connection:Disconnect()
+					        end
+
+					        Window.Gui:Destroy()
+					    end
+
+					    return Window
+					end
+
+					return NightZ
+				end)()
 
 
 				-- ============================================================================
@@ -29365,13 +31874,13 @@ then
 				end
 
 				Window = UiLibrary.CreateWindow({
-					Title = "NIGHT HUB",
+					Title = "DUBO HUB",
 					SubTitle = "B L O X  F R U I T S",
-					Owner = "Night",
-					Version = "Z 1.0",
-					About = "Blox Fruits auto farm",
-					Discord = "discord.gg/VnHnDCTVCE",
-					Website = "nighthub.site",
+					Owner = "DUBO",
+					Version = "",
+					About = "DUBO HUB | Blox Fruits",
+					Discord = "",
+					Website = "",
 					Language = v10,
 					OnLanguage = function(arg)
 						local language = getgenv().__NightHubBfZ.Flags.Language
@@ -73181,840 +75690,1294 @@ then
 			end)
 		end
 
-
 		do
 			local Players5 = game:GetService("Players")
 			local TweenService = game:GetService("TweenService")
-			local UserInputService = game:GetService("UserInputService")
-			local RunService = game:GetService("RunService")
-			local LocalPlayer = Players5.LocalPlayer
 
 			local HopMenuState = {
-				Category = "Boss",
+				Tab = "Boss",
+				Sort = "Players",
 				Search = "",
-				Selected = nil,
 				Open = false,
-				Loading = false,
-				LastFetch = 0,
 				Rows = {},
-				Connections = {},
-				RefreshTimes = {},
-				RefreshLock = 0,
+				Tabs = {},
+				Cache = {},
+				FetchedAt = 0,
+				Presses = {},
+				LockUntil = 0,
 			}
 
-			local DUBO = {
-				Name = "DUBO_TargetHop_UI",
-				Size = Vector2.new(760, 520),
-				Colors = {
-					Background = Color3.fromRGB(10, 13, 21),
-					Panel = Color3.fromRGB(18, 23, 35),
-					Panel2 = Color3.fromRGB(24, 30, 45),
-					Row = Color3.fromRGB(29, 37, 54),
-					RowHover = Color3.fromRGB(39, 49, 70),
-					Text = Color3.fromRGB(240, 244, 255),
-					Muted = Color3.fromRGB(139, 151, 174),
-					Accent = Color3.fromRGB(117, 94, 255),
-					Cyan = Color3.fromRGB(64, 201, 220),
-					Green = Color3.fromRGB(70, 190, 130),
-					Red = Color3.fromRGB(235, 91, 112),
-					Orange = Color3.fromRGB(245, 177, 85),
+			local tbl33 = {
+				Font = "rbxasset://fonts/families/HighwayGothic.json",
+				Tabs = {
+					{ Name = "Boss", Icon = "rbxassetid://93356254094405", Kind = "Boss" },
+					{
+						Name = "Moon",
+						Icon = "rbxassetid://106264058878728",
+						Names = { "Full Moon", "Near Full Moon" },
+					},
+					{
+						Name = "Islands",
+						Icon = "rbxassetid://76472043367179",
+						Names = { "Mirage Island", "Kitsune Island", "Prehistoric Island" },
+					},
+					{
+						Name = "Dealers",
+						Icon = "rbxassetid://106650769165335",
+						Names = { "Legendary Sword", "Legendary Haki" },
+					},
+					{
+						Name = "Events",
+						Icon = "rbxassetid://129366926709202",
+						Names = { "Pirate Raid", "Fruit", "Berry" },
+					},
+				},
+				Row = {
+					Color3.new(0.22745098173618317, 0.22745098173618317, 0.22745098173618317),
+					Color3.new(0.10196078568696976, 0.10196078568696976, 0.10196078568696976),
+				},
+				Images = {
+					["Dough King"] = "rbxassetid://93356254094405",
+					["Rip Indra"] = "rbxassetid://137504365475343",
+					["Cake Prince"] = "rbxassetid://103798111009143",
+					["Soul Reaper"] = "rbxassetid://115087832904575",
+					["Tyrant of the Skies"] = "rbxassetid://137550452336747",
+					Elite = "rbxassetid://138096068958515",
+					Darkbeard = "rbxassetid://96689996949547",
+					["Cursed Captain"] = "rbxassetid://128560031124836",
+					["Cake Queen"] = "rbxassetid://139191904171467",
+					["Mirage Island"] = "rbxassetid://76472043367179",
+					["Kitsune Island"] = "rbxassetid://110645315892227",
+					["Prehistoric Island"] = "rbxassetid://73188532919647",
+					["Full Moon"] = "rbxassetid://106264058878728",
+					["Near Full Moon"] = "rbxassetid://106264058878728",
+					["Legendary Sword"] = "rbxassetid://106650769165335",
+					["Legendary Haki"] = "rbxassetid://77485106338225",
+					["Pirate Raid"] = "rbxassetid://129366926709202",
+					Fruit = "rbxassetid://97085936603039",
+					Berry = "rbxassetid://137524465283770",
 				},
 			}
 
-			local Categories = {
-				{ Name = "Boss", Label = "BOSS", Kind = "Boss" },
-				{ Name = "Moon", Label = "MOON", Names = { "Full Moon", "Near Full Moon" } },
-				{ Name = "Islands", Label = "ISLAND", Names = { "Mirage Island", "Kitsune Island", "Prehistoric Island" } },
-				{ Name = "Dealers", Label = "DEALER", Names = { "Legendary Sword", "Legendary Haki" } },
-				{ Name = "Events", Label = "EVENT", Names = { "Pirate Raid", "Fruit", "Berry" } },
-			}
+			local hopMenu
 
-			local function make(className, properties, parent)
-				local object = Instance.new(className)
-				for key, value in pairs(properties or {}) do
-					object[key] = value
-				end
-				object.Parent = parent
-				return object
-			end
+			hopMenu = {
+				Make = function(arg, arg2, parent)
+					local instance = Instance.new(arg)
 
-			local function corner(object, radius)
-				return make("UICorner", { CornerRadius = UDim.new(0, radius or 9) }, object)
-			end
-
-			local function stroke(object, color, thickness, transparency)
-				return make("UIStroke", {
-					Color = color or DUBO.Colors.Accent,
-					Thickness = thickness or 1,
-					Transparency = transparency or 0,
-				}, object)
-			end
-
-			local function label(parent, properties)
-				properties.BackgroundTransparency = properties.BackgroundTransparency == nil and 1 or properties.BackgroundTransparency
-				properties.Font = properties.Font or Enum.Font.Gotham
-				properties.TextColor3 = properties.TextColor3 or DUBO.Colors.Text
-				properties.TextSize = properties.TextSize or 11
-				properties.TextXAlignment = properties.TextXAlignment or Enum.TextXAlignment.Left
-				return make("TextLabel", properties, parent)
-			end
-
-			local function button(parent, properties)
-				properties.AutoButtonColor = properties.AutoButtonColor ~= false
-				properties.Font = properties.Font or Enum.Font.GothamBold
-				properties.TextColor3 = properties.TextColor3 or DUBO.Colors.Text
-				properties.TextSize = properties.TextSize or 10
-				return make("TextButton", properties, parent)
-			end
-
-			local function connect(signal, callback)
-				local connection = signal:Connect(callback)
-				table.insert(HopMenuState.Connections, connection)
-				return connection
-			end
-
-			local function getApi()
-				return nightZHub.HopApi
-			end
-
-			local function targetsFor(categoryName)
-				local api = getApi()
-				if not api or not api.Data then
-					return {}
-				end
-
-				local definition
-				for _, item in ipairs(Categories) do
-					if item.Name == categoryName then
-						definition = item
-						break
-					end
-				end
-				if not definition then
-					return {}
-				end
-
-				if definition.Kind then
-					return api.Data[definition.Kind] or {}
-				end
-
-				local output = {}
-				for _, target in ipairs(api.Data.Island or {}) do
-					if table.find(definition.Names, target.Name) then
-						table.insert(output, target)
-					end
-				end
-				return output
-			end
-
-			local function setStatus(message, color)
-				if HopMenuState.StatusLabel and HopMenuState.StatusLabel.Parent then
-					HopMenuState.StatusLabel.Text = "●  " .. tostring(message)
-					HopMenuState.StatusLabel.TextColor3 = color or DUBO.Colors.Green
-				end
-				if HopState then
-					HopState.Status = tostring(message)
-				end
-			end
-
-			local function clearServerRows()
-				for _, child in ipairs(HopMenuState.ServerList:GetChildren()) do
-					if child:IsA("Frame") or child:IsA("TextLabel") then
-						child:Destroy()
-					end
-				end
-				HopMenuState.ServerCount.Text = "SERVERS  •  0"
-			end
-
-			local function renderServers(serverList)
-				clearServerRows()
-				local shown = 0
-
-				for _, server in ipairs(serverList or {}) do
-					if (tonumber(server.Players) or 0) < (tonumber(server.Max) or 12) then
-						shown += 1
-						local card = make("Frame", {
-							Name = "ServerCard_" .. shown,
-							LayoutOrder = shown,
-							Size = UDim2.new(1, -4, 0, 66),
-							BackgroundColor3 = DUBO.Colors.Row,
-							BorderSizePixel = 0,
-						}, HopMenuState.ServerList)
-						corner(card, 9)
-						stroke(card, Color3.fromRGB(53, 66, 91), 1, 0.45)
-
-						local targetName = server.Target and server.Target.Name or "Unknown"
-						local detail = server.Detail and ("  •  " .. tostring(server.Detail)) or ""
-						label(card, {
-							Position = UDim2.fromOffset(11, 8),
-							Size = UDim2.new(1, -100, 0, 18),
-							Font = Enum.Font.GothamBold,
-							Text = targetName .. detail,
-							TextSize = 11,
-							TextTruncate = Enum.TextTruncate.AtEnd,
-						})
-						label(card, {
-							Position = UDim2.fromOffset(11, 32),
-							Size = UDim2.new(1, -100, 0, 17),
-							Text = string.format("Players  %d/%d     Age  %ds",
-								tonumber(server.Players) or 0,
-								tonumber(server.Max) or 12,
-								tonumber(server.Age) or 0
-							),
-							TextColor3 = DUBO.Colors.Muted,
-							TextSize = 10,
-						})
-
-						local join = button(card, {
-							AnchorPoint = Vector2.new(1, 0.5),
-							Position = UDim2.new(1, -8, 0.5, 0),
-							Size = UDim2.fromOffset(70, 34),
-							BackgroundColor3 = DUBO.Colors.Green,
-							Text = "JOIN",
-							TextSize = 10,
-						})
-						corner(join, 8)
-
-						connect(join.Activated, function()
-							if join:GetAttribute("Joining") then
-								return
-							end
-							join:SetAttribute("Joining", true)
-							join.Text = "..."
-							setStatus("Resolving " .. targetName .. "...", DUBO.Colors.Cyan)
-
-							task.spawn(function()
-								local api = getApi()
-								local ok, joined, reason = pcall(api.Join, server, true)
-								if ok and joined then
-									join.Text = "JOINING"
-									setStatus("Teleporting to " .. targetName, DUBO.Colors.Green)
-									return
-								end
-
-								join:SetAttribute("Joining", false)
-								join.Text = "JOIN"
-								local message = ok and (reason and api.Why(reason) or "Server full or unavailable")
-									or ("Hop error: " .. string.sub(tostring(joined), 1, 70))
-								setStatus(message, DUBO.Colors.Red)
-								Window.Notify({ Title = "DUBO HUB", Content = message })
-							end)
-						end)
-					end
-				end
-
-				HopMenuState.ServerCount.Text = "SERVERS  •  " .. tostring(shown)
-				if shown == 0 then
-					label(HopMenuState.ServerList, {
-						Name = "EmptyState",
-						Size = UDim2.new(1, -8, 0, 70),
-						LayoutOrder = 1,
-						Text = "No open servers found.\nChoose another target or refresh.",
-						TextColor3 = DUBO.Colors.Muted,
-						TextSize = 11,
-						TextXAlignment = Enum.TextXAlignment.Center,
-						TextYAlignment = Enum.TextYAlignment.Center,
-					})
-				end
-			end
-
-			local function scanTarget(target)
-				if HopMenuState.Loading or not target then
-					return
-				end
-				local api = getApi()
-				if not api then
-					setStatus("Hop API is unavailable", DUBO.Colors.Red)
-					return
-				end
-
-				HopMenuState.Loading = true
-				HopMenuState.Selected = target
-				HopMenuState.SelectedLabel.Text = "TARGET  /  " .. target.Name
-				HopMenuState.ServerCount.Text = "SCANNING..."
-				setStatus("Scanning " .. target.Name .. "...", DUBO.Colors.Cyan)
-				clearServerRows()
-
-				task.spawn(function()
-					local ok, servers, reason = pcall(api.Fetch, { target }, "p")
-					HopMenuState.Loading = false
-					HopMenuState.LastFetch = os.clock()
-
-					if not ok then
-						setStatus("Scan failed: " .. string.sub(tostring(servers), 1, 65), DUBO.Colors.Red)
-						HopMenuState.ServerCount.Text = "SERVERS  •  ERROR"
-						return
-					end
-					if type(servers) ~= "table" then
-						setStatus(api.Why(reason) or "No server data", DUBO.Colors.Orange)
-						HopMenuState.ServerCount.Text = "SERVERS  •  0"
-						return
+					for k, v19 in arg2 do
+						instance[k] = v19
 					end
 
-					table.sort(servers, function(a, b)
-						if HopMenuState.SortMode == "Players" and a.Players ~= b.Players then
-							return a.Players > b.Players
-						end
-						return (a.Age or 0) < (b.Age or 0)
-					end)
+					instance.Parent = parent
+					return instance
+				end,
+				Font = function(arg)
+					local font = Font.new
+					local font2 = tbl33.Font
+					local bold
 
-					renderServers(servers)
-					setStatus(string.format("%s  •  %d open servers", target.Name, #servers), DUBO.Colors.Green)
-				end)
-			end
-
-			local function clearTargetRows()
-				for _, child in ipairs(HopMenuState.TargetList:GetChildren()) do
-					if child:IsA("TextButton") or child:IsA("Frame") then
-						child:Destroy()
+					if arg then
+						bold = Enum.FontWeight.Bold
+					else
+						bold = Enum.FontWeight.Regular
 					end
-				end
-			end
 
-			local function refreshTargets()
-				clearTargetRows()
-				local query = string.lower(HopMenuState.Search or "")
-				local count = 0
-
-				for _, target in ipairs(targetsFor(HopMenuState.Category)) do
-					local haystack = string.lower(
-						tostring(target.Name) .. " " .. tostring(target.Api or "") .. " " .. table.concat(target.Names or {}, " ")
+					return font(font2, bold)
+				end,
+				Dress = function(arg, arg2, arg3, arg4)
+					hopMenu.Make(
+						"UIStroke",
+						{ Color = arg2, Thickness = arg3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border },
+						arg
 					)
-					if query == "" or string.find(haystack, query, 1, true) then
-						count += 1
-						local selected = HopMenuState.Selected == target
-						local row = button(HopMenuState.TargetList, {
-							Name = "Target_" .. tostring(count),
-							LayoutOrder = count,
-							Size = UDim2.new(1, -4, 0, 43),
-							BackgroundColor3 = selected and Color3.fromRGB(49, 44, 83) or DUBO.Colors.Row,
-							Text = "",
-							TextXAlignment = Enum.TextXAlignment.Left,
-						})
-						corner(row, 8)
-						if selected then
-							stroke(row, DUBO.Colors.Accent, 1.4, 0.05)
-						end
 
-						label(row, {
-							Position = UDim2.fromOffset(12, 0),
-							Size = UDim2.new(1, -24, 1, 0),
-							Text = target.Name,
-							Font = Enum.Font.GothamSemibold,
-							TextSize = 11,
-							TextTruncate = Enum.TextTruncate.AtEnd,
-						})
-
-						connect(row.Activated, function()
-							HopMenuState.Selected = target
-							refreshTargets()
-							scanTarget(target)
-						end)
-					end
-				end
-
-				if count == 0 then
-					label(HopMenuState.TargetList, {
-						Name = "NoTargets",
-						Size = UDim2.new(1, -8, 0, 55),
-						Text = "No matching targets",
-						TextColor3 = DUBO.Colors.Muted,
-						TextXAlignment = Enum.TextXAlignment.Center,
-						TextYAlignment = Enum.TextYAlignment.Center,
-					})
-				end
-				HopMenuState.TargetCount.Text = tostring(count) .. " TARGETS"
-			end
-
-			local function selectCategory(categoryName)
-				HopMenuState.Category = categoryName
-				for name, tab in pairs(HopMenuState.CategoryButtons) do
-					local active = name == categoryName
-					tab.BackgroundColor3 = active and DUBO.Colors.Accent or DUBO.Colors.Panel2
-					tab.TextColor3 = active and Color3.new(1, 1, 1) or DUBO.Colors.Muted
-				end
-				HopMenuState.Selected = nil
-				HopMenuState.SelectedLabel.Text = "TARGET  /  SELECT A TARGET"
-				clearServerRows()
-				setStatus("Ready • choose a target", DUBO.Colors.Green)
-				refreshTargets()
-			end
-
-			local function build()
-				local playerGui = LocalPlayer:WaitForChild("PlayerGui")
-				local old = playerGui:FindFirstChild(DUBO.Name)
-				if old then
-					old:Destroy()
-				end
-
-				local gui = make("ScreenGui", {
-					Name = DUBO.Name,
-					ResetOnSpawn = false,
-					IgnoreGuiInset = true,
-					DisplayOrder = 45,
-					ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-				}, playerGui)
-
-				local main = make("Frame", {
-					Name = "Main",
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = UDim2.fromScale(0.5, 0.5),
-					Size = UDim2.fromOffset(DUBO.Size.X, DUBO.Size.Y),
-					BackgroundColor3 = DUBO.Colors.Background,
-					BorderSizePixel = 0,
-				}, gui)
-				corner(main, 16)
-				local edge = stroke(main, Color3.new(1, 1, 1), 2, 0)
-
-				local scale = make("UIScale", { Scale = 1 }, main)
-				HopMenuState.Scale = scale
-				HopMenuState.Gui = gui
-				HopMenuState.Main = main
-
-				local top = make("Frame", {
-					Name = "Header",
-					Size = UDim2.new(1, 0, 0, 72),
-					BackgroundColor3 = DUBO.Colors.Panel,
-					BorderSizePixel = 0,
-				}, main)
-				corner(top, 16)
-				make("Frame", {
-					Position = UDim2.new(0, 0, 1, -13),
-					Size = UDim2.new(1, 0, 0, 13),
-					BackgroundColor3 = DUBO.Colors.Panel,
-					BorderSizePixel = 0,
-				}, top)
-
-				make("ImageLabel", {
-					Name = "Logo",
-					BackgroundTransparency = 1,
-					Position = UDim2.fromOffset(16, 9),
-					Size = UDim2.fromOffset(54, 54),
-					Image = "rbxassetid://138189011904433",
-					ScaleType = Enum.ScaleType.Fit,
-				}, top)
-
-				label(top, {
-					Position = UDim2.fromOffset(82, 12),
-					Size = UDim2.new(1, -160, 0, 27),
-					Text = "DUBO HUB",
-					Font = Enum.Font.GothamBlack,
-					TextSize = 21,
-				})
-				label(top, {
-					Position = UDim2.fromOffset(84, 40),
-					Size = UDim2.new(1, -170, 0, 17),
-					Text = "TARGET SERVER HOP  /  NIGHT HUB FEED",
-					TextColor3 = DUBO.Colors.Muted,
-					TextSize = 9,
-				})
-
-				local close = button(top, {
-					Position = UDim2.new(1, -45, 0, 17),
-					Size = UDim2.fromOffset(29, 29),
-					BackgroundColor3 = Color3.fromRGB(75, 43, 57),
-					Text = "×",
-					TextSize = 20,
-				})
-				corner(close, 8)
-				connect(close.Activated, function()
-					hopMenu.Close()
-				end)
-
-				-- Left side: category filters, search and target list.
-				local left = make("Frame", {
-					Name = "TargetPanel",
-					Position = UDim2.fromOffset(14, 84),
-					Size = UDim2.new(0, 286, 1, -148),
-					BackgroundColor3 = DUBO.Colors.Panel,
-					BorderSizePixel = 0,
-				}, main)
-				corner(left, 11)
-
-				label(left, {
-					Position = UDim2.fromOffset(12, 8),
-					Size = UDim2.new(1, -24, 0, 18),
-					Text = "TARGET CATEGORIES",
-					Font = Enum.Font.GothamBold,
-					TextSize = 9,
-					TextColor3 = DUBO.Colors.Muted,
-				})
-
-				local categoryHolder = make("Frame", {
-					Position = UDim2.fromOffset(9, 31),
-					Size = UDim2.new(1, -18, 0, 62),
-					BackgroundTransparency = 1,
-				}, left)
-				HopMenuState.CategoryButtons = {}
-
-				for index, category in ipairs(Categories) do
-					local col = (index - 1) % 3
-					local row = math.floor((index - 1) / 3)
-					local tab = button(categoryHolder, {
-						Position = UDim2.fromOffset(col * 88, row * 31),
-						Size = UDim2.fromOffset(83, 27),
-						BackgroundColor3 = DUBO.Colors.Panel2,
-						Text = category.Label,
-						TextColor3 = DUBO.Colors.Muted,
-						TextSize = 9,
-					})
-					corner(tab, 7)
-					HopMenuState.CategoryButtons[category.Name] = tab
-					connect(tab.Activated, function()
-						selectCategory(category.Name)
-					end)
-				end
-
-				local searchBox = make("TextBox", {
-					Name = "TargetSearch",
-					Position = UDim2.fromOffset(10, 101),
-					Size = UDim2.new(1, -20, 0, 34),
-					BackgroundColor3 = DUBO.Colors.Background,
-					Text = "",
-					PlaceholderText = "  Search boss / island / event...",
-					PlaceholderColor3 = DUBO.Colors.Muted,
-					TextColor3 = DUBO.Colors.Text,
-					TextSize = 10,
-					Font = Enum.Font.Gotham,
-					ClearTextOnFocus = false,
-					TextXAlignment = Enum.TextXAlignment.Left,
-				}, left)
-				corner(searchBox, 8)
-				stroke(searchBox, Color3.fromRGB(58, 70, 94), 1, 0.3)
-				connect(searchBox:GetPropertyChangedSignal("Text"), function()
-					HopMenuState.Search = searchBox.Text
-					refreshTargets()
-				end)
-
-				HopMenuState.TargetCount = label(left, {
-					Position = UDim2.fromOffset(12, 142),
-					Size = UDim2.new(1, -24, 0, 17),
-					Text = "0 TARGETS",
-					TextColor3 = DUBO.Colors.Muted,
-					Font = Enum.Font.GothamBold,
-					TextSize = 9,
-				})
-
-				local targetList = make("ScrollingFrame", {
-					Name = "TargetList",
-					Position = UDim2.fromOffset(9, 164),
-					Size = UDim2.new(1, -18, 1, -173),
-					BackgroundTransparency = 1,
-					BorderSizePixel = 0,
-					ScrollBarThickness = 3,
-					ScrollBarImageColor3 = DUBO.Colors.Accent,
-					AutomaticCanvasSize = Enum.AutomaticSize.Y,
-					CanvasSize = UDim2.new(),
-				}, left)
-				make("UIListLayout", {
-					Padding = UDim.new(0, 5),
-					SortOrder = Enum.SortOrder.LayoutOrder,
-				}, targetList)
-				HopMenuState.TargetList = targetList
-
-				-- Right side: server cards.
-				local right = make("Frame", {
-					Name = "ServerPanel",
-					Position = UDim2.fromOffset(310, 84),
-					Size = UDim2.new(1, -324, 1, -148),
-					BackgroundColor3 = DUBO.Colors.Panel,
-					BorderSizePixel = 0,
-				}, main)
-				corner(right, 11)
-
-				HopMenuState.SelectedLabel = label(right, {
-					Position = UDim2.fromOffset(13, 9),
-					Size = UDim2.new(1, -26, 0, 19),
-					Text = "TARGET  /  SELECT A TARGET",
-					Font = Enum.Font.GothamBold,
-					TextSize = 10,
-					TextColor3 = DUBO.Colors.Text,
-					TextTruncate = Enum.TextTruncate.AtEnd,
-				})
-
-				HopMenuState.ServerCount = label(right, {
-					Position = UDim2.fromOffset(13, 31),
-					Size = UDim2.new(1, -26, 0, 17),
-					Text = "SERVERS  •  0",
-					Font = Enum.Font.GothamBold,
-					TextSize = 9,
-					TextColor3 = DUBO.Colors.Muted,
-				})
-
-				local sortButton = button(right, {
-					AnchorPoint = Vector2.new(1, 0),
-					Position = UDim2.new(1, -10, 0, 8),
-					Size = UDim2.fromOffset(92, 27),
-					BackgroundColor3 = DUBO.Colors.Panel2,
-					Text = "SORT: PLAYERS",
-					TextSize = 8,
-				})
-				corner(sortButton, 7)
-				HopMenuState.SortMode = "Players"
-				connect(sortButton.Activated, function()
-					HopMenuState.SortMode = HopMenuState.SortMode == "Players" and "Newest" or "Players"
-					sortButton.Text = HopMenuState.SortMode == "Players" and "SORT: PLAYERS" or "SORT: NEWEST"
-					if HopMenuState.Selected then
-						scanTarget(HopMenuState.Selected)
-					end
-				end)
-
-				local serverList = make("ScrollingFrame", {
-					Name = "ServerList",
-					Position = UDim2.fromOffset(9, 56),
-					Size = UDim2.new(1, -18, 1, -65),
-					BackgroundColor3 = DUBO.Colors.Background,
-					BorderSizePixel = 0,
-					ScrollBarThickness = 4,
-					ScrollBarImageColor3 = DUBO.Colors.Accent,
-					AutomaticCanvasSize = Enum.AutomaticSize.Y,
-					CanvasSize = UDim2.new(),
-				}, right)
-				corner(serverList, 9)
-				make("UIPadding", {
-					PaddingTop = UDim.new(0, 7),
-					PaddingBottom = UDim.new(0, 7),
-					PaddingLeft = UDim.new(0, 6),
-					PaddingRight = UDim.new(0, 6),
-				}, serverList)
-				make("UIListLayout", {
-					Padding = UDim.new(0, 6),
-					SortOrder = Enum.SortOrder.LayoutOrder,
-				}, serverList)
-				HopMenuState.ServerList = serverList
-
-				-- Footer/status and refresh action.
-				local footer = make("Frame", {
-					Name = "Footer",
-					Position = UDim2.new(0, 14, 1, -55),
-					Size = UDim2.new(1, -28, 0, 42),
-					BackgroundColor3 = DUBO.Colors.Panel,
-					BorderSizePixel = 0,
-				}, main)
-				corner(footer, 9)
-
-				HopMenuState.StatusLabel = label(footer, {
-					Position = UDim2.fromOffset(12, 5),
-					Size = UDim2.new(1, -160, 0, 15),
-					Text = "●  Ready • choose a target",
-					Font = Enum.Font.GothamBold,
-					TextSize = 9,
-					TextColor3 = DUBO.Colors.Green,
-				})
-				label(footer, {
-					Position = UDim2.fromOffset(12, 22),
-					Size = UDim2.new(1, -160, 0, 13),
-					Text = "DUBO HUB  •  EXPIRES: FREE",
-					TextSize = 8,
-					TextColor3 = DUBO.Colors.Muted,
-				})
-
-				local refresh = button(footer, {
-					AnchorPoint = Vector2.new(1, 0.5),
-					Position = UDim2.new(1, -8, 0.5, 0),
-					Size = UDim2.fromOffset(136, 30),
-					BackgroundColor3 = DUBO.Colors.Accent,
-					Text = "↻  REFRESH SERVERS",
-					TextSize = 9,
-				})
-				corner(refresh, 8)
-				connect(refresh.Activated, function()
-					hopMenu.Manual()
-				end)
-
-				-- Rainbow edge and responsive sizing.
-				local hue = 0
-				local rainbow = RunService.Heartbeat:Connect(function(dt)
-					if not gui.Parent then
-						rainbow:Disconnect()
-						return
-					end
-					hue = (hue + dt * 0.13) % 1
-					edge.Color = Color3.fromHSV(hue, 0.88, 1)
-				end)
-				table.insert(HopMenuState.Connections, rainbow)
-
-				local function updateScale()
-					local camera = workspace.CurrentCamera
-					if camera and scale.Parent then
-						scale.Scale = math.clamp(
-							math.min(camera.ViewportSize.X / 820, camera.ViewportSize.Y / 620),
-							0.55,
-							1
-						)
-					end
-				end
-				updateScale()
-				if workspace.CurrentCamera then
-					connect(workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"), updateScale)
-				end
-
-				-- Drag the window from its header (mouse and touch).
-				local dragging, dragStart, startPosition
-				connect(top.InputBegan, function(input)
-					if input.UserInputType == Enum.UserInputType.MouseButton1
-						or input.UserInputType == Enum.UserInputType.Touch then
-						dragging = true
-						dragStart = input.Position
-						startPosition = main.Position
-						input.Changed:Connect(function()
-							if input.UserInputState == Enum.UserInputState.End then
-								dragging = false
-							end
-						end)
-					end
-				end)
-				connect(top.InputChanged, function(input)
-					if input.UserInputType == Enum.UserInputType.MouseMovement
-						or input.UserInputType == Enum.UserInputType.Touch then
-						HopMenuState.DragInput = input
-					end
-				end)
-				connect(UserInputService.InputChanged, function(input)
-					if dragging and input == HopMenuState.DragInput then
-						local delta = input.Position - dragStart
-						main.Position = UDim2.new(
-							startPosition.X.Scale,
-							startPosition.X.Offset + delta.X,
-							startPosition.Y.Scale,
-							startPosition.Y.Offset + delta.Y
-						)
-					end
-				end)
-
-				selectCategory("Boss")
-				refreshTargets()
-			end
-
-			local hopMenu = {
-				Build = build,
-				Open = function()
-					if not HopMenuState.Gui or not HopMenuState.Gui.Parent then
-						for _, connection in ipairs(HopMenuState.Connections) do
-							pcall(function() connection:Disconnect() end)
-						end
-						HopMenuState.Connections = {}
-						build()
-					end
-					HopMenuState.Open = true
-					HopMenuState.Main.Visible = true
-					HopMenuState.Scale.Scale = 0.92
-					TweenService:Create(
-						HopMenuState.Scale,
-						TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
-						{ Scale = math.clamp(math.min(workspace.CurrentCamera.ViewportSize.X / 820, workspace.CurrentCamera.ViewportSize.Y / 620), 0.55, 1) }
-					):Play()
-					if HopMenuState.Selected and os.clock() - HopMenuState.LastFetch > 30 then
-						scanTarget(HopMenuState.Selected)
+					if arg4 then
+						hopMenu.Make("UICorner", { CornerRadius = arg4 }, arg)
 					end
 				end,
+				Text = function(arg, arg2)
+					local TextLabel = hopMenu.Make("TextLabel", {
+						BackgroundTransparency = 1,
+						TextColor3 = Color3.new(1, 1, 1),
+						TextScaled = true,
+						FontFace = hopMenu.Font(true),
+					}, arg)
+
+					for k, v19 in arg2 do
+						TextLabel[k] = v19
+					end
+
+					hopMenu.Make("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 2 }, TextLabel)
+					return TextLabel
+				end,
+				Plain = function(arg, arg2)
+					local TextLabel = hopMenu.Make("TextLabel", {
+						BackgroundTransparency = 1,
+						TextColor3 = Color3.new(1, 1, 1),
+						TextSize = 22,
+						FontFace = hopMenu.Font(true),
+						TextTruncate = Enum.TextTruncate.AtEnd,
+					}, arg)
+
+					for k, v19 in arg2 do
+						TextLabel[k] = v19
+					end
+
+					return TextLabel
+				end,
+				Targets = function(arg)
+					local hopApi = nightZHub.HopApi
+
+					if not hopApi then
+						return {}
+					end
+
+					if arg.Kind then
+						return hopApi.Data[arg.Kind]
+					end
+					local island = hopApi.Data.Island
+					local tbl34 = {}
+
+					for _, v19 in island do
+						if table.find(arg.Names, v19.Name) then
+							table.insert(tbl34, v19)
+						end
+					end
+
+					return tbl34
+				end,
+				Header = function(arg)
+					local Frame = hopMenu.Make("Frame", {
+						Name = "Header",
+						AnchorPoint = Vector2.new(0.5, 0),
+						Position = UDim2.new(0.5, 0, 0, 0),
+						Size = UDim2.new(1, 0, 0, 50),
+						BackgroundColor3 = Color3.new(1, 1, 1),
+					}, arg)
+
+					hopMenu.Dress(Frame, Color3.new(0, 0, 0), 2, UDim.new(0, 1))
+					local make = hopMenu.Make
+					local tbl34 = {}
+					local colorSequence = ColorSequence.new
+					local tbl35 = {}
+					local v19 = ColorSequenceKeypoint.new(0, Color3.new(1, 0.77999997138977051, 0.11400000005960464))
+					local v20 = ColorSequenceKeypoint.new(0.5, Color3.new(1, 0.93699997663497925, 0.23499999940395355))
+					local new = ColorSequenceKeypoint.new
+					tbl35[1] = v19
+					tbl35[2] = v20
+
+					do
+						local values = table.pack(new(1, Color3.new(1, 0.77999997138977051, 0.11400000005960464)))
+						table.move(values, 1, values.n, 3, tbl35)
+					end
+
+					tbl34.Color = colorSequence(tbl35)
+					make("UIGradient", tbl34, Frame)
+
+					hopMenu.Text(Frame, {
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.new(0.5, 0, 0.5, 0),
+						Size = UDim2.new(0.80000001192092896, 0, 0.74500000476837158, 0),
+						Text = "Hop Boss",
+						FontFace = hopMenu.Font(false),
+					})
+
+					local ImageButton = hopMenu.Make("ImageButton", {
+						Name = "Exit",
+						AnchorPoint = Vector2.new(1, 0.5),
+						Position = UDim2.new(0.99150002002716064, 0, 0.5, 0),
+						Size = UDim2.new(0.049300000071525574, 0, 0.74500000476837158, 0),
+						BackgroundColor3 = Color3.new(1, 0.31000000238418579, 0.31000000238418579),
+						AutoButtonColor = true,
+					}, Frame)
+
+					hopMenu.Dress(
+						ImageButton,
+						Color3.new(0.51399999856948853, 0.15700000524520874, 0.15700000524520874),
+						2
+					)
+					hopMenu.Make("UIAspectRatioConstraint", {}, ImageButton)
+
+					hopMenu.Make("Frame", {
+						AnchorPoint = Vector2.new(0.5, 1),
+						Position = UDim2.new(0.5, 0, 0.5, 0),
+						Size = UDim2.new(0.93999999761581421, 0, 0.4699999988079071, 0),
+						BackgroundColor3 = Color3.new(1, 0.43999999761581421, 0.43999999761581421),
+						BorderSizePixel = 0,
+					}, ImageButton)
+
+					hopMenu.Make("ImageLabel", {
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.new(0.5, 0, 0.5, 0),
+						Size = UDim2.new(0.69999998807907104, 0, 0.69999998807907104, 0),
+						BackgroundTransparency = 1,
+						Image = "rbxassetid://127503254560275",
+						ImageRectSize = Vector2.new(100, 100),
+					}, ImageButton)
+
+					ImageButton.Activated:Connect(hopMenu.Close)
+				end,
+				TabButton = function(arg, arg2, arg3)
+					local ImageButton = hopMenu.Make("ImageButton", {
+						Name = arg2.Name,
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.1 + (arg3 - 1) * 0.2),
+						Size = UDim2.new(1, 0, 0.18799999356269836, 0),
+						BackgroundColor3 = Color3.new(1, 0.83899998664855957, 0.19200000166893005),
+						BackgroundTransparency = 1,
+						AutoButtonColor = false,
+					}, arg)
+
+					hopMenu.Make("UICorner", { CornerRadius = UDim.new(0.10000000149011612, 0) }, ImageButton)
+
+					local ImageLabel = hopMenu.Make("ImageLabel", {
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.new(0.5, 0, 0.40000000596046448, 0),
+						Size = UDim2.new(0.80000001192092896, 0, 0.80000001192092896, 0),
+						BackgroundTransparency = 1,
+						Image = arg2.Icon,
+						ScaleType = Enum.ScaleType.Fit,
+					}, ImageButton)
+
+					local v19
+
+					if arg2.Rect then
+						v19 = ImageButton
+						ImageLabel.ImageRectOffset = Vector2.new(arg2.Rect[1], arg2.Rect[2])
+						ImageLabel.ImageRectSize = Vector2.new(arg2.Rect[3], arg2.Rect[4])
+					else
+						v19 = ImageButton
+					end
+
+					hopMenu.Text(v19, {
+						AnchorPoint = Vector2.new(0.5, 0.89999997615814209),
+						Position = UDim2.new(0.5, 0, 1, 0),
+						Size = UDim2.new(1, 0, 0.30000001192092896, 0),
+						Text = arg2.Name,
+					})
+
+					v19.Activated:Connect(function()
+						hopMenu.Select(arg2.Name)
+					end)
+
+					HopMenuState.Tabs[arg2.Name] = v19
+				end,
+				Rail = function(arg)
+					local Frame = hopMenu.Make("Frame", {
+						Name = "NavigationRail",
+						AnchorPoint = Vector2.new(1, 0),
+						Position = UDim2.new(0, 0, 0.085000000894069672, 0),
+						Size = UDim2.new(0.15999999642372131, 0, 0.80000001192092896, 0),
+						BackgroundColor3 = Color3.new(0.25099998712539673, 0.25099998712539673, 0.25099998712539673),
+						BackgroundTransparency = 0.06,
+					}, arg)
+
+					hopMenu.Dress(Frame, Color3.new(0, 0, 0), 1, UDim.new(0.10000000149011612, 0))
+
+					hopMenu.Make("UIPadding", {
+						PaddingTop = UDim.new(0, 6),
+						PaddingBottom = UDim.new(0, 6),
+						PaddingLeft = UDim.new(0, 6),
+						PaddingRight = UDim.new(0, 6),
+					}, Frame)
+
+					for k, v19 in tbl33.Tabs do
+						hopMenu.TabButton(Frame, v19, k)
+					end
+				end,
+				Field = function(arg, arg2, arg3)
+					local v19 = hopMenu.Make(arg3, {
+						BackgroundColor3 = Color3.new(0.090000003576278687, 0.090000003576278687, 0.090000003576278687),
+						BackgroundTransparency = 0.1,
+						AutoButtonColor = arg3 == "TextButton" or nil,
+					}, arg)
+
+					for k, v20 in arg2 do
+						v19[k] = v20
+					end
+
+					hopMenu.Dress(v19, Color3.new(0, 0, 0), 2, UDim.new(0, 2))
+					return v19
+				end,
+				ToolBar = function(arg)
+					local Frame = hopMenu.Make("Frame", {
+						Name = "ToolBar",
+						AnchorPoint = Vector2.new(0.5, 0),
+						Position = UDim2.new(0.5, 0, 0, 0),
+						Size = UDim2.new(1, 0, 0, 63),
+						BackgroundTransparency = 1,
+						ZIndex = 5,
+					}, arg)
+
+					local v19 = hopMenu.Field(Frame, {
+						Name = "Refresh",
+						AnchorPoint = Vector2.new(0, 0.5),
+						Position = UDim2.new(0.0099999997764825821, 0, 0.5, 0),
+						Size = UDim2.new(0.25, 0, 0.69999998807907104, 0),
+						Text = "",
+					}, "TextButton")
+
+					HopMenuState.RefreshLabel = hopMenu.Text(v19, {
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.new(0.5, 0, 0.5, 0),
+						Size = UDim2.new(0.86000001430511475, 0, 0.55000001192092896, 0),
+						Text = "Refresh",
+					})
+
+					v19.Activated:Connect(hopMenu.Manual)
+
+					local v20 = hopMenu.Field(Frame, {
+						Name = "Sort",
+						AnchorPoint = Vector2.new(0, 0.5),
+						Position = UDim2.new(0.5, 0, 0.5, 0),
+						Size = UDim2.new(0.17000000178813934, 0, 0.69999998807907104, 0),
+						Text = "",
+					}, "TextButton")
+
+					local v21 = HopMenuState
+					local text = hopMenu.Text
+
+					local tbl34 = {
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.new(0.5, 0, 0.5, 0),
+						Size = UDim2.new(0.89999997615814209, 0, 0.55000001192092896, 0),
+					}
+
+					local v22, v23, v24, v25, text2
+
+					if HopMenuState.Sort == "Players" then
+						v22 = v20
+						v23 = v21
+						v24 = text
+						v25 = tbl34
+						text2 = "Most Players"
+					else
+						v22 = v20
+						v23 = v21
+						v24 = text
+						v25 = tbl34
+						text2 = "Newest"
+					end
+
+					v25.Text = text2
+					v23.SortLabel = v24(v22, v25)
+					v22.Activated:Connect(hopMenu.ToggleSort)
+
+					local v26 = hopMenu.Field(Frame, {
+						Name = "Filter",
+						AnchorPoint = Vector2.new(0, 0.5),
+						Position = UDim2.new(0.2800000011920929, 0, 0.5, 0),
+						Size = UDim2.new(0.20000000298023224, 0, 0.69999998807907104, 0),
+						Text = "",
+					}, "TextButton")
+
+					HopMenuState.PickLabel = hopMenu.Text(v26, {
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.new(0.5, 0, 0.5, 0),
+						Size = UDim2.new(0.89999997615814209, 0, 0.55000001192092896, 0),
+						Text = "All v",
+					})
+
+					HopMenuState.PickList = hopMenu.Make("Frame", {
+						Name = "Options",
+						Position = UDim2.new(0, 0, 1, 4),
+						Size = UDim2.new(1, 0, 0, 0),
+						BackgroundColor3 = Color3.new(0.078431375324726105, 0.078431375324726105, 0.078431375324726105),
+						Visible = false,
+						ZIndex = 5,
+					}, v26)
+
+					hopMenu.Dress(HopMenuState.PickList, Color3.new(0, 0, 0), 2, UDim.new(0, 2))
+					hopMenu.Make(
+						"UIListLayout",
+						{ Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder },
+						HopMenuState.PickList
+					)
+					v26.Activated:Connect(hopMenu.PickMenu)
+
+					local v27 = hopMenu.Field(Frame, {
+						Name = "Search",
+						AnchorPoint = Vector2.new(1, 0.5),
+						Position = UDim2.new(0.99000000953674316, 0, 0.5, 0),
+						Size = UDim2.new(0.30000001192092896, 0, 0.69999998807907104, 0),
+					}, "Frame")
+
+					hopMenu.Make("ImageLabel", {
+						AnchorPoint = Vector2.new(0, 0.5),
+						Position = UDim2.new(0, 8, 0.5, 0),
+						Size = UDim2.new(0, 23, 0, 23),
+						BackgroundTransparency = 1,
+						Image = "rbxassetid://18195291644",
+					}, v27)
+
+					local TextBox = hopMenu.Make("TextBox", {
+						AnchorPoint = Vector2.new(0, 0.5),
+						Position = UDim2.new(0, 38, 0.5, 0),
+						Size = UDim2.new(1, -46, 0.69999998807907104, 0),
+						BackgroundTransparency = 1,
+						Text = "",
+						PlaceholderText = "Search",
+						PlaceholderColor3 = Color3.new(0.66666668653488159, 0.66666668653488159, 0.66666668653488159),
+						TextColor3 = Color3.new(1, 1, 1),
+						TextScaled = true,
+						TextXAlignment = Enum.TextXAlignment.Left,
+						FontFace = Font.new("rbxasset://fonts/families/SourceSansPro.json", Enum.FontWeight.Light),
+						ClearTextOnFocus = false,
+					}, v27)
+
+					TextBox:GetPropertyChangedSignal("Text"):Connect(function()
+						HopMenuState.Search = string.lower(TextBox.Text)
+						hopMenu.Filter()
+					end)
+				end,
+				Build = function()
+					local ScreenGui = hopMenu.Make("ScreenGui", {
+						Name = "NightHopBossMenu",
+						ResetOnSpawn = false,
+						DisplayOrder = 20,
+						ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+					}, Players5.LocalPlayer:WaitForChild("PlayerGui"))
+
+					local Frame = hopMenu.Make("Frame", {
+						Name = "Main",
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.new(0.55000001192092896, 0, 0.5, 0),
+						Size = UDim2.new(0, 750, 0, 550),
+						BackgroundColor3 = Color3.new(0.090000003576278687, 0.090000003576278687, 0.090000003576278687),
+						BackgroundTransparency = 0.1,
+						Visible = false,
+					}, ScreenGui)
+
+					hopMenu.Dress(Frame, Color3.new(0, 0, 0), 2, UDim.new(0, 1))
+					HopMenuState.Scale = hopMenu.Make("UIScale", {}, Frame)
+					hopMenu.Header(Frame)
+					hopMenu.Rail(Frame)
+
+					local Frame2 = hopMenu.Make("Frame", {
+						Name = "PageContent",
+						AnchorPoint = Vector2.new(0.5, 1),
+						Position = UDim2.new(0.5, 0, 1, 0),
+						Size = UDim2.new(1, 0, 1, -50),
+						BackgroundTransparency = 1,
+					}, Frame)
+
+					hopMenu.Make("UIPadding", {
+						PaddingLeft = UDim.new(0, 8),
+						PaddingRight = UDim.new(0, 8),
+						PaddingBottom = UDim.new(0, 8),
+					}, Frame2)
+					hopMenu.ToolBar(Frame2)
+
+					local ScrollingFrame = hopMenu.Make("ScrollingFrame", {
+						Name = "List",
+						AnchorPoint = Vector2.new(0.5, 1),
+						Position = UDim2.new(0.5, 0, 1, 0),
+						Size = UDim2.new(1, 0, 1, -63),
+						BackgroundTransparency = 1,
+						BorderSizePixel = 0,
+						ScrollBarThickness = 6,
+						AutomaticCanvasSize = Enum.AutomaticSize.Y,
+						CanvasSize = UDim2.new(),
+					}, Frame2)
+
+					hopMenu.Make(
+						"UIListLayout",
+						{ Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder },
+						ScrollingFrame
+					)
+					hopMenu.Make(
+						"UIPadding",
+						{ PaddingTop = UDim.new(0, 4), PaddingLeft = UDim.new(0, 4), PaddingRight = UDim.new(0, 10) },
+						ScrollingFrame
+					)
+
+					HopMenuState.Status = hopMenu.Text(Frame2, {
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.new(0.5, 0, 0.55000001192092896, 0),
+						Size = UDim2.new(0.60000002384185791, 0, 0.070000000298023224, 0),
+						Text = "Press Refresh",
+						Visible = true,
+					})
+
+					local v19 = HopMenuState
+					local v20 = HopMenuState
+					HopMenuState.Gui = ScreenGui
+					v19.Main = Frame
+					v20.List = ScrollingFrame
+					hopMenu.Select(HopMenuState.Tab, true)
+				end,
+				Base = function()
+					local currentCamera = workspace.CurrentCamera
+					return math.clamp(
+						math.min(currentCamera.ViewportSize.X / 1000, currentCamera.ViewportSize.Y / 700),
+						0.45,
+						1
+					)
+				end,
+				Open = function()
+					if HopMenuState.Main then
+						if not HopMenuState.Main.Parent then
+							hopMenu.Build()
+						end
+					else
+						hopMenu.Build()
+					end
+
+					local v19 = hopMenu.Base()
+					HopMenuState.Open = true
+					HopMenuState.Main.Visible = true
+					HopMenuState.Scale.Scale = v19 * 0.6
+					TweenService:Create(
+						HopMenuState.Scale,
+						TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+						{ Scale = v19 }
+					):Play()
+					local fetchedAt = HopMenuState.FetchedAt
+					if os.clock() - fetchedAt > 30 then
+						return hopMenu.Refresh()
+					end
+					hopMenu.ShowTab()
+				end,
 				Close = function()
-					if HopMenuState.Main and HopMenuState.Main.Parent then
+					if HopMenuState.Main then
 						HopMenuState.Open = false
-						HopMenuState.Main.Visible = false
+						local tween = TweenService:Create(
+							HopMenuState.Scale,
+							TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+							{ Scale = hopMenu.Base() * 0.6 }
+						)
+
+						tween.Completed:Connect(function()
+							if not HopMenuState.Open then
+								HopMenuState.Main.Visible = false
+							end
+						end)
+
+						tween:Play()
+						return
 					end
 				end,
 				Toggle = function()
 					if HopMenuState.Open then
-						hopMenu.Close()
+						return hopMenu.Close()
+					end
+					hopMenu.Open()
+				end,
+				Select = function(tab, arg)
+					HopMenuState.Tab = tab
+
+					if HopMenuState.PickLabel then
+						hopMenu.Pick(nil)
+					end
+
+					for k, v21 in HopMenuState.Tabs do
+						local backgroundTransparency, v22, v23, v24, v25
+
+						if k == tab then
+							backgroundTransparency = 0
+						else
+							backgroundTransparency = 1
+						end
+
+						v21.BackgroundTransparency = backgroundTransparency
+					end
+
+					if arg then
+						return
+					end
+					hopMenu.ShowTab()
+				end,
+				Clear = function()
+					for _, v19 in HopMenuState.Rows do
+						v19.Button:Destroy()
+					end
+
+					HopMenuState.Rows = {}
+					HopMenuState.Shown = nil
+				end,
+				Age = function(arg)
+					if arg < 60 then
+						return arg .. "s"
+					end
+					return math.floor(arg / 60) .. "m"
+				end,
+				Row = function(arg, arg2)
+					local TextButton = hopMenu.Make("TextButton", {
+						Name = "Server" .. arg2,
+						LayoutOrder = arg2,
+						Size = UDim2.new(1, 0, 0, 78),
+						BackgroundColor3 = tbl33.Row[2],
+						Text = "",
+						AutoButtonColor = true,
+					}, HopMenuState.List)
+
+					hopMenu.Make("UICorner", { CornerRadius = UDim.new(0, 8) }, TextButton)
+					local make = hopMenu.Make
+
+					local tbl34 = {
+						AnchorPoint = Vector2.new(0, 0.5),
+						Position = UDim2.new(0, 8, 0.5, 0),
+						Size = UDim2.new(0, 62, 0, 62),
+						BackgroundColor3 = Color3.new(0.070588238537311554, 0.070588238537311554, 0.070588238537311554),
+					}
+
+					local v19 = tbl33.Images[arg.Target.Name]
+					local v20, v21, image
+
+					if v19 then
+						v20 = make
+						v21 = tbl34
+						image = v19
 					else
-						hopMenu.Open()
+						v20 = make
+						v21 = tbl34
+						image = ""
+					end
+
+					v21.Image = image
+					v21.ScaleType = Enum.ScaleType.Crop
+					v20("ImageLabel", v21, TextButton)
+					local plain = hopMenu.Plain
+					local tbl35 = { Position = UDim2.new(0, 82, 0, 8), Size = UDim2.new(0.55000001192092896, 0, 0, 34) }
+					local v22, v23, text
+
+					if arg.Detail then
+						v22 = plain
+						v23 = tbl35
+						text = arg.Target.Name .. ": " .. arg.Detail
+					else
+						v22 = plain
+						v23 = tbl35
+						text = arg.Target.Name
+					end
+
+					v23.Text = text
+					v23.TextSize = 26
+					v23.TextXAlignment = Enum.TextXAlignment.Left
+					v22(TextButton, v23)
+					local flag3 = arg.Players >= arg.Max - 1
+					local plain2 = hopMenu.Plain
+
+					local tbl36 = {
+						AnchorPoint = Vector2.new(0, 1),
+						Position = UDim2.new(0, 82, 1, -8),
+						Size = UDim2.new(0.62000000476837158, 0, 0, 24),
+					}
+
+					local players = arg.Players
+					local max = arg.Max
+					local v24 = hopMenu.Age(arg.Age)
+					local v25, v26, v27, v28, v29, v30, str3
+
+					if arg.Seen then
+						v25 = flag3
+						v26 = plain2
+						v27 = tbl36
+						v28 = players
+						v29 = max
+						v30 = v24
+						str3 = "   Updated " .. hopMenu.Age(arg.Seen) .. " ago"
+					else
+						v25 = flag3
+						v26 = plain2
+						v27 = tbl36
+						v28 = players
+						v29 = max
+						v30 = v24
+						str3 = ""
+					end
+
+					v27.Text = "Players " .. v28 .. "/" .. v29 .. "   Age " .. v30 .. str3
+					v27.TextSize = 18
+					v27.TextXAlignment = Enum.TextXAlignment.Left
+					local v31, v32, color
+
+					if v25 then
+						v31 = v26
+						v32 = v27
+						color = Color3.new(1, 0.86274510622024536, 0.47058823704719543)
+					else
+						v31 = v26
+						v32 = v27
+						color = Color3.new(1, 1, 1)
+					end
+
+					v32.TextColor3 = color
+					v32.FontFace = hopMenu.Font(false)
+					v31(TextButton, v32)
+
+					local Frame = hopMenu.Make("Frame", {
+						AnchorPoint = Vector2.new(1, 0.5),
+						Position = UDim2.new(1, -12, 0.5, 0),
+						Size = UDim2.new(0.20000000298023224, 0, 0, 46),
+						BackgroundColor3 = Color3.new(0.31372550129890442, 0.82352942228317261, 0.37254902720451355),
+					}, TextButton)
+
+					hopMenu.Make("UICorner", { CornerRadius = UDim.new(0, 6) }, Frame)
+
+					local tbl37 = {
+						Button = TextButton,
+						Entry = arg,
+						Label = hopMenu.Plain(Frame, { Size = UDim2.new(1, 0, 1, 0), Text = "Join", TextSize = 22 }),
+					}
+
+					local lower = string.lower
+					local name = arg.Target.Name
+					local detail = arg.Detail
+					local v33, v34, str4
+
+					if detail then
+						v33 = lower
+						v34 = name
+						str4 = detail
+					else
+						v33 = lower
+						v34 = name
+						str4 = ""
+					end
+
+					tbl37.Name = v33(v34 .. " " .. str4)
+
+					TextButton.Activated:Connect(function()
+						hopMenu.Join(tbl37)
+					end)
+
+					table.insert(HopMenuState.Rows, tbl37)
+				end,
+				Filter = function()
+					for _, v21 in HopMenuState.Rows do
+						local flag3 = HopMenuState.Pick == nil
+						local flag4, v22, v23, v24, v25
+
+						if flag3 then
+							flag4 = flag3
+						else
+							flag4 = v21.Entry.Target.Name == HopMenuState.Pick
+						end
+
+						local button = v21.Button
+						local v26, visible, v27, v28, v29, v30
+
+						if flag4 then
+							v26 = button
+							local flag5 = HopMenuState.Search == ""
+
+							if flag5 then
+								visible = flag5
+							else
+								visible = string.find(v21.Name, HopMenuState.Search, 1, true) ~= nil
+							end
+						else
+							local v31 = flag4
+
+							v26 = button
+							visible = v31
+						end
+
+						v26.Visible = visible
 					end
 				end,
-				Refresh = function()
-					if HopMenuState.Selected then
-						scanTarget(HopMenuState.Selected)
+				ByPlayers = function(arg, arg2)
+					local flag3 = arg.Age <= 300
+
+					if not (flag3 == arg2.Age <= 300) then
+						return flag3
+					end
+
+					if flag3 and arg.Players ~= arg2.Players then
+						return arg.Players > arg2.Players
+					end
+
+					return arg.Age < arg2.Age
+				end,
+				ToggleSort = function()
+					local v19 = HopMenuState
+					local sort
+
+					if HopMenuState.Sort == "Players" then
+						sort = "Newest"
 					else
-						setStatus("Select a target first", DUBO.Colors.Orange)
+						sort = "Players"
+					end
+
+					v19.Sort = sort
+					local sortLabel = HopMenuState.SortLabel
+					local v20, text
+
+					if HopMenuState.Sort == "Players" then
+						v20 = sortLabel
+						text = "Most Players"
+					else
+						v20 = sortLabel
+						text = "Newest"
+					end
+
+					v20.Text = text
+					HopMenuState.Shown = nil
+					HopMenuState.Cache = {}
+					hopMenu.Refresh()
+				end,
+				Show = function(shown)
+					if HopMenuState.Shown == shown and #HopMenuState.Rows > 0 then
+						return hopMenu.Filter()
+					end
+
+					hopMenu.Clear()
+					HopMenuState.Shown = shown
+					local v19
+
+					if HopMenuState.Sort == "Players" then
+						v19 = table.clone(shown)
+						table.sort(v19, hopMenu.ByPlayers)
+					else
+						v19 = shown
+					end
+
+					local showToken = (HopMenuState.ShowToken or 0) + 1
+					HopMenuState.ShowToken = showToken
+					local v20 = v19
+					local v21 = showToken
+					local n = 0
+
+					for _, v22 in v20 do
+						if n < 100 and v22.Players < v22.Max and HopMenuState.ShowToken == v21 then
+							local n2 = n + 1
+							hopMenu.Row(v22, n2)
+
+							if n2 % 10 == 0 then
+								n = n2
+								task.wait()
+							else
+								n = n2
+							end
+						end
+					end
+
+					if HopMenuState.ShowToken == v21 then
+						hopMenu.Filter()
+						HopMenuState.Status.Visible = n == 0
+						local status = HopMenuState.Status
+						local error_ = HopMenuState.Error
+						local v22, text
+
+						if error_ then
+							v22 = status
+							text = error_
+						else
+							v22 = status
+							text = "No server yet, press Refresh"
+						end
+
+						v22.Text = text
+						return
+					end
+				end,
+				ShowTab = function()
+					if HopMenuState.List then
+						local v19 = HopMenuState.Cache[HopMenuState.Tab]
+						if v19 then
+							return hopMenu.Show(v19)
+						end
+						hopMenu.Clear()
+						HopMenuState.Status.Visible = true
+						local status = HopMenuState.Status
+						local text
+
+						if HopMenuState.Loading then
+							text = "Loading..."
+						else
+							text = "Press Refresh"
+						end
+
+						status.Text = text
+						return
+					end
+				end,
+				FetchAll = function()
+					local hopApi = nightZHub.HopApi
+					local tbl34 = {}
+					local v19 = nil
+
+					for _, v22 in { "Boss", "Island" } do
+						local v23 = pcall
+						local fetch = hopApi.Fetch
+						local v24 = hopApi.Data[v22]
+						local v25, v26, v27, v28, str3, v29, v30, v31, v32
+
+						if HopMenuState.Sort == "Players" then
+							local v33 = v19
+
+							v25 = v23
+							v26 = fetch
+							v27 = v24
+							v28 = v33
+
+							str3 = "p"
+						else
+							local v33 = v19
+
+							v25 = v23
+							v26 = fetch
+							v27 = v24
+							v28 = v33
+
+							str3 = nil
+						end
+
+						local v33, v34, v35 = v25(v26, v27, str3)
+
+						if not v33 then
+							return nil, "Hop error: " .. string.sub(tostring(v34), 1, 80)
+						end
+
+						local v36 = v34
+						local v37 = v35
+						local v38 = v28
+
+						if v38 then
+							v37 = v38
+						end
+
+						local v47 = v36
+						v19 = v37
+
+						for _, v48 in v47 do
+							table.insert(tbl34, v48)
+						end
+
+						continue
+					end
+
+					local v22 = HopMenuState
+					local v23
+
+					if v19 then
+						v23 = hopApi.Why(v19)
+					else
+						v23 = nil
+					end
+
+					v22.Error = v23
+
+					if v19 and #tbl34 == 0 then
+						return nil, HopMenuState.Error
+					end
+
+					table.sort(tbl34, function(arg, arg2)
+						return arg.Age < arg2.Age
+					end)
+
+					local tbl35 = {}
+
+					for _, v26 in tbl33.Tabs do
+						local v30 = hopMenu.Targets(v26)
+						local tbl36 = {}
+
+						for _, v35 in tbl34 do
+							if table.find(v30, v35.Target) then
+								table.insert(tbl36, v35)
+							end
+						end
+
+						tbl35[v26.Name] = tbl36
+					end
+
+					return tbl35
+				end,
+				Refresh = function()
+					if HopMenuState.List then
+						if HopMenuState.Loading then
+							return
+						end
+
+						if not nightZHub.HopApi then
+							return nightZHub.Notify("Hop Boss", "Hop API not loaded")
+						end
+
+						HopMenuState.Loading = true
+						HopMenuState.RefreshLabel.Text = "..."
+
+						if not HopMenuState.Cache[HopMenuState.Tab] then
+							hopMenu.ShowTab()
+						end
+
+						task.spawn(function()
+							local v19, v20 = hopMenu.FetchAll()
+							HopMenuState.Loading = false
+							HopMenuState.FetchedAt = os.clock()
+							HopMenuState.RefreshLabel.Text = "Refresh"
+
+							if v19 then
+								HopMenuState.Cache = v19
+								hopMenu.ShowTab()
+								return
+							end
+
+							local v21 = v20
+							hopMenu.Clear()
+							HopMenuState.Status.Visible = true
+							HopMenuState.Status.Text = (v21 or "Failed") .. ", press Refresh"
+							local notify = nightZHub.Notify
+							local v22 = v21
+							local v23, str3
+
+							if v22 then
+								v23 = notify
+								str3 = v22
+							else
+								v23 = notify
+								str3 = "Server list failed"
+							end
+
+							v23("Hop Boss", str3)
+						end)
+
+						return
 					end
 				end,
 				Manual = function()
 					local now = os.clock()
-					if now < HopMenuState.RefreshLock then
-						setStatus("Refresh cooldown " .. math.ceil(HopMenuState.RefreshLock - now) .. "s", DUBO.Colors.Orange)
-						return
+					if now < HopMenuState.LockUntil then
+						return nightZHub.Notify(
+							"Hop Boss",
+							"Refresh cooldown " .. math.ceil(HopMenuState.LockUntil - now) .. "s"
+						)
 					end
+					local presses = {}
 
-					local recent = {}
-					for _, stamp in ipairs(HopMenuState.RefreshTimes) do
-						if now - stamp < 15 then
-							table.insert(recent, stamp)
+					for _, v19 in HopMenuState.Presses do
+						if now - v19 < 15 then
+							table.insert(presses, v19)
 						end
 					end
-					table.insert(recent, now)
-					HopMenuState.RefreshTimes = recent
 
-					if #recent >= 4 then
-						HopMenuState.RefreshLock = now + 45
-						HopMenuState.RefreshTimes = {}
-						setStatus("Too many refreshes • wait 45s", DUBO.Colors.Orange)
-						return
+					table.insert(presses, now)
+					HopMenuState.Presses = presses
+
+					if #presses >= 3 then
+						HopMenuState.LockUntil = now + 60
+						HopMenuState.Presses = {}
+						nightZHub.Notify("Hop Boss", "Spam refresh, wait 60s")
 					end
+
 					hopMenu.Refresh()
 				end,
 				Auto = function()
-					if HopMenuState.Open and not HopMenuState.Loading
-						and HopMenuState.Selected and os.clock() - HopMenuState.LastFetch > 45 then
+					if HopMenuState.Open then
+						if HopMenuState.Loading then
+							return
+						end
+						local fetchedAt = HopMenuState.FetchedAt
+						if os.clock() - fetchedAt < 30 then
+							return
+						end
 						hopMenu.Refresh()
-					end
-				end,
-				Button = function()
-					local playerGui = LocalPlayer:FindFirstChild("PlayerGui")
-					local lowerLeft = playerGui and playerGui:FindFirstChild("LowerLeftColumn", true)
-					local menu = lowerLeft and lowerLeft:FindFirstChild("Menu")
-					local menuButton = menu and menu:FindFirstChild("Menu")
-					if not menuButton or lowerLeft:FindFirstChild("MenuDUBOHop") then
 						return
 					end
-
-					local holder = make("Frame", {
-						Name = "MenuDUBOHop",
-						LayoutOrder = menu.LayoutOrder - 1,
-						BackgroundTransparency = 1,
-						Size = UDim2.new(1, 0, 0, menuButton.AbsoluteSize.Y + 4),
-					})
-					local clone = menuButton:Clone()
-					for _, descendant in ipairs(clone:GetDescendants()) do
-						if descendant:IsA("LuaSourceContainer") then
-							descendant:Destroy()
-						elseif descendant:IsA("TextLabel") then
-							descendant.Text = "DUBO HOP"
+				end,
+				CurrentTab = function()
+					for _, v19 in tbl33.Tabs do
+						if v19.Name == HopMenuState.Tab then
+							return v19
 						end
 					end
-					clone.Name = "DUBOHop"
-					clone.Text = "DUBO HOP"
-					clone.Visible = true
-					clone.Position = UDim2.new()
-					clone.Size = UDim2.fromOffset(menuButton.AbsoluteSize.X, menuButton.AbsoluteSize.Y)
-					clone.Parent = holder
-					connect(clone.Activated, hopMenu.Toggle)
-					holder.Parent = lowerLeft
-					HopMenuState.Clone = holder
+
+					return tbl33.Tabs[1]
+				end,
+				Pick = function(pick)
+					HopMenuState.Pick = pick
+					HopMenuState.PickLabel.Text = (pick or "All") .. " v"
+					HopMenuState.PickList.Visible = false
+					hopMenu.Filter()
+				end,
+				PickMenu = function()
+					local pickList = HopMenuState.PickList
+					pickList.Visible = not pickList.Visible
+
+					if pickList.Visible then
+						for _, v19 in pickList:GetChildren() do
+							if v19:IsA("TextButton") then
+								v19:Destroy()
+							end
+						end
+
+						local tbl34 = { "All" }
+
+						for _, v19 in hopMenu.Targets(hopMenu.CurrentTab()) do
+							table.insert(tbl34, v19.Name)
+						end
+
+						for k, v21 in tbl34 do
+							local make = hopMenu.Make
+							local tbl35 = { LayoutOrder = k, Size = UDim2.new(1, 0, 0, 30) }
+							local pick = HopMenuState.Pick
+							local v22, v23, v24, v25, v26, v27, flag3
+
+							if pick then
+								v22 = make
+								v23 = tbl35
+								local v31 = pick
+
+								flag3 = v31 == v21
+							else
+								v22 = make
+								v23 = tbl35
+
+								flag3 = "All" == v21
+							end
+
+							local color, v28, v29, v30, v31
+
+							if flag3 then
+								color = Color3.new(0.27450981736183167, 0.27450981736183167, 0.27450981736183167)
+							else
+								color = Color3.new(0.10980392247438431, 0.10980392247438431, 0.10980392247438431)
+							end
+
+							v23.BackgroundColor3 = color
+							v23.Text = ""
+							v23.AutoButtonColor = true
+							local TextButton = v22("TextButton", v23, pickList)
+
+							hopMenu.Text(TextButton, {
+								AnchorPoint = Vector2.new(0, 0.5),
+								Position = UDim2.new(0, 10, 0.5, 0),
+								Size = UDim2.new(1, -20, 0.64999997615814209, 0),
+								Text = v21,
+								TextXAlignment = Enum.TextXAlignment.Left,
+							})
+
+							TextButton.Activated:Connect(function()
+								local pick2 = hopMenu.Pick
+								local v32
+
+								if v21 == "All" then
+									v32 = nil
+								else
+									v32 = v21
+								end
+
+								pick2(v32)
+							end)
+						end
+
+						pickList.Size = UDim2.new(1, 0, 0, #tbl34 * 32)
+						return
+					end
+				end,
+				Join = function(arg)
+					if arg.Joining then
+						return
+					end
+					arg.Joining = true
+					arg.Label.Text = "..."
+
+					task.spawn(function()
+						local ok, result, result2 = pcall(nightZHub.HopApi.Join, arg.Entry, true)
+						arg.Joining = false
+						local str3, v19
+
+						if ok then
+							if result then
+								arg.Label.Text = "Joining"
+								return
+							end
+
+							if ok then
+								local v20 = result2
+
+								if v20 then
+									str3 = nightZHub.HopApi.Why(v20)
+								else
+									str3 = "Server full or already joined"
+								end
+							else
+								v19 = result
+								str3 = "Hop error: " .. string.sub(tostring(v19), 1, 80)
+							end
+
+							arg.Label.Text = "Join"
+							log("[Hop] Manual Join Failed " .. arg.Entry.Target.Name .. ": " .. str3)
+							Window.Notify({ Title = "Hop Boss", Content = str3 })
+							return
+						else
+							v19 = result
+						end
+
+						str3 = "Hop error: " .. string.sub(tostring(v19), 1, 80)
+						arg.Label.Text = "Join"
+						log("[Hop] Manual Join Failed " .. arg.Entry.Target.Name .. ": " .. str3)
+						Window.Notify({ Title = "Hop Boss", Content = str3 })
+					end)
+				end,
+				Button = function()
+					local playerGui = Players5.LocalPlayer:FindFirstChild("PlayerGui")
+
+					if playerGui then
+						local lowerLeftColumn = playerGui:FindFirstChild("LowerLeftColumn", true)
+						local menu = lowerLeftColumn and lowerLeftColumn:FindFirstChild("Menu")
+
+						if menu then
+							local menu2 = menu:FindFirstChild("Menu")
+
+							if menu2 then
+								if lowerLeftColumn:FindFirstChild("MenuHopBoss") then
+									return
+								end
+
+								local Frame = hopMenu.Make("Frame", {
+									Name = "MenuHopBoss",
+									LayoutOrder = menu.LayoutOrder - 1,
+									BackgroundTransparency = 1,
+									Size = UDim2.new(1, 0, 0, menu2.AbsoluteSize.Y + 4),
+								})
+
+								local clone = menu2:Clone()
+								local v19 = menu2
+								local v20 = Frame
+								local v21 = clone
+
+								for _, v22 in clone:GetDescendants() do
+									if v22:IsA("LuaSourceContainer") then
+										v22:Destroy()
+									elseif v22:IsA("TextLabel") then
+										v22.Text = "Hop Boss"
+									end
+								end
+
+								v21.Name = "HopBoss"
+								local text
+
+								if v21.Text == "" then
+									text = ""
+								else
+									text = "Hop Boss"
+								end
+
+								v21.Text = text
+								v21.Visible = true
+								v21.Position = UDim2.new()
+								v21.Size = UDim2.new(0, v19.AbsoluteSize.X, 0, v19.AbsoluteSize.Y)
+								v21.Parent = v20
+								v21.Activated:Connect(hopMenu.Toggle)
+								v20.Parent = lowerLeftColumn
+								HopMenuState.Clone = v20
+								return
+							end
+						end
+					end
 				end,
 			}
-
-			hopMenu.Fetch = function(target)
-				local api = getApi()
-				if not api then
-					return nil, "Hop API not loaded"
-				end
-				local ok, servers, reason = pcall(api.Fetch, { target }, "p")
-				if not ok then
-					return nil, tostring(servers)
-				end
-				return servers, reason
-			end
 
 			nightZHub.Every(3, hopMenu.Button)
 			nightZHub.Every(5, hopMenu.Auto)
 
 			Window.Gui.Destroying:Connect(function()
-				for _, connection in ipairs(HopMenuState.Connections) do
-					pcall(function() connection:Disconnect() end)
-				end
 				if HopMenuState.Clone then
 					HopMenuState.Clone:Destroy()
 				end
+
 				if HopMenuState.Gui then
 					HopMenuState.Gui:Destroy()
 				end
