@@ -70,8 +70,6 @@ then
 				hintText = "Enter your key to continue",
 				keyInputLabelText = "License key",
 				submitButtonText = "Submit Key",
-				getKeyButtonText = "GET KEY",
-				getKeyUrl = "https://nighthub.site/key?ver=NightHub",
 				loadingStageMessages = {
 					"Authorising session",
 					"Fetching components",
@@ -106,7 +104,7 @@ then
 			local v13 = fn3(255, 255, 255)
 			local v14 = fn3(240, 246, 240)
 			local n2 = 444
-			local n3 = 354
+			local n3 = 294
 			local n4 = 320
 			local n5 = 88
 			local n6 = 4
@@ -471,28 +469,6 @@ then
 					FontFace = fn4(),
 				}, TextButton2)
 
-				local TextButton3 = fn5("TextButton", {
-					Name = "GetKey",
-					Size = UDim2.new(1, -44, 0, 50),
-					Position = UDim2.new(0, 22, 0, 278),
-					BackgroundColor3 = v9,
-					Text = "",
-					FontFace = fn4(),
-					AutoButtonColor = false,
-					BorderSizePixel = 0,
-				}, CanvasGroup2)
-
-				fn6(8, "GetKeyCorner", TextButton3)
-
-				fn5("TextLabel", {
-					Name = "GetKeyTitle",
-					Size = UDim2.new(1, 0, 1, 0),
-					BackgroundTransparency = 1,
-					Text = AuthUI.getKeyButtonText,
-					TextColor3 = v13,
-					TextSize = 18,
-					FontFace = fn4(),
-				}, TextButton3)
 
 				local CanvasGroup3 = fn5("CanvasGroup", {
 					Name = "Load",
@@ -1083,50 +1059,6 @@ then
 				end)
 
 				TextButton2.MouseButton1Click:Connect(fn28)
-
-				TextButton3.MouseEnter:Connect(function()
-					fn14(TextButton3, { BackgroundColor3 = v10 })
-				end)
-
-				TextButton3.MouseLeave:Connect(function()
-					fn14(TextButton3, { BackgroundColor3 = v9 })
-				end)
-
-				TextButton3.MouseButton1Down:Connect(function()
-					fn14(TextButton3, { BackgroundColor3 = v11 })
-				end)
-
-				TextButton3.MouseButton1Click:Connect(function()
-					local v24 = fn11(AuthUI.getKeyUrl)
-					local v25 = Err
-					local text2
-
-					if v24 then
-						text2 = "Get Key link copied"
-					else
-						text2 = AuthUI.getKeyUrl
-					end
-
-					v25.Text = text2
-					local v26 = Err
-					local v27, v28
-
-					if v24 then
-						v27 = v26
-						v28 = v8 or v4
-					else
-						v27 = v26
-						v28 = v4
-						v27.TextColor3 = v28
-						text = TextBox.Text
-						fn14(TextButton3, { BackgroundColor3 = v10 })
-						return
-					end
-
-					v27.TextColor3 = v28
-					text = TextBox.Text
-					fn14(TextButton3, { BackgroundColor3 = v10 })
-				end)
 
 				local text2 = "Click the cross again to close"
 				local flag4 = false
