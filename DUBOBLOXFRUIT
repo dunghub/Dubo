@@ -2794,13 +2794,34 @@
 local DUBO_CORE_MANIFEST_URL =
     "https://raw.githubusercontent.com/dunghub/Dubo/refs/heads/main/DUBOBLOXAPI"
 
-local function FetchDuboCoreList()
-    local ok, body = pcall(function()
-        return game:HttpGet(DUBO_CORE_MANIFEST_URL, true)
+local function HttpGetWithTimeout(url, timeoutSeconds)
+    local finished = false
+    local success, result = false, nil
+
+    task.spawn(function()
+        local ok, value = pcall(function()
+            return game:HttpGet(url, true)
+        end)
+        if not finished then
+            success, result, finished = ok, value, true
+        end
     end)
 
+    local started = os.clock()
+    while not finished and os.clock() - started < (timeoutSeconds or 12) do
+        task.wait(0.1)
+    end
+
+    if not finished then
+        return false, "request timed out"
+    end
+    return success, result
+end
+
+local function FetchDuboCoreList()
+    local ok, body = HttpGetWithTimeout(DUBO_CORE_MANIFEST_URL, 10)
     if not ok or type(body) ~= "string" then
-        warn("[DUBO] Could not fetch DUBOBLOXAPI: " .. tostring(body))
+        warn("[DUBO] Manifest fetch failed: " .. tostring(body))
         return {}
     end
 
@@ -2808,12 +2829,11 @@ local function FetchDuboCoreList()
     for line in string.gmatch(body, "[^\r\n]+") do
         line = string.gsub(line, "^%s*(.-)%s*$", "%1")
         if line ~= "" and not string.match(line, "^#") then
-            local name, url = string.match(line, "^([^|]+)|(.+)$")
-            if url then
-                url = string.gsub(url, "^%s*(.-)%s*$", "%1")
-            else
+            local _, url = string.match(line, "^([^|]+)|(.+)$")
+            if not url then
                 url = line
             end
+            url = string.gsub(url, "^%s*(.-)%s*$", "%1")
 
             if string.match(url, "^https://raw%.githubusercontent%.com/dunghub/Dubo/") then
                 if not seen[url] then
@@ -2821,44 +2841,56 @@ local function FetchDuboCoreList()
                     urls[#urls + 1] = url
                 end
             else
-                warn("[DUBO] Skipped invalid core URL: " .. tostring(url))
+                warn("[DUBO] Ignored invalid manifest entry: " .. tostring(url))
             end
         end
     end
-
     return urls
 end
 
-local function LoadDuboRemoteCores()
+local function LoadDuboRemoteCores(api)
+    api = api or {}
     local urls = FetchDuboCoreList()
+
     if #urls == 0 then
-        warn("[DUBO] DUBOBLOXAPI is empty. Add one raw Lua URL per line when ready.")
+        warn("[DUBO] DUBOBLOXAPI has no valid core URLs; local hub will continue normally.")
         return 0
     end
 
-    local loaded = 0
-    local sharedEnv = getfenv and getfenv() or _G
+    local env = (type(getgenv) == "function" and getgenv()) or _G
+    env.__DUBO_API = api
 
+    local loaded = 0
     for index, url in ipairs(urls) do
-        local okFetch, source = pcall(function()
-            return game:HttpGet(url, true)
-        end)
+        local okFetch, source = HttpGetWithTimeout(url, 12)
 
         if okFetch and type(source) == "string" and #source > 0 then
-            local compileOk, chunk, compileError = pcall(loadstring, source)
-            if compileOk and type(chunk) == "function" then
-                if setfenv then
-                    pcall(setfenv, chunk, sharedEnv)
+            local compileOk, chunkOrError = pcall(loadstring, source)
+            if compileOk and type(chunkOrError) == "function" then
+                local chunk = chunkOrError
+                if type(setfenv) == "function" then
+                    pcall(setfenv, chunk, env)
                 end
 
-                local runOk, runError = pcall(chunk)
+                local runOk, returned = pcall(chunk)
                 if runOk then
-                    loaded = loaded + 1
+                    local initOk, initError = true, nil
+                    if type(returned) == "function" then
+                        initOk, initError = pcall(returned, api)
+                    elseif type(returned) == "table" and type(returned.Init) == "function" then
+                        initOk, initError = pcall(returned.Init, api)
+                    end
+
+                    if initOk then
+                        loaded = loaded + 1
+                    else
+                        warn("[DUBO] Core #" .. index .. " init failed: " .. tostring(initError))
+                    end
                 else
-                    warn("[DUBO] Core #" .. index .. " failed: " .. tostring(runError))
+                    warn("[DUBO] Core #" .. index .. " runtime failed: " .. tostring(returned))
                 end
             else
-                warn("[DUBO] Core #" .. index .. " compile failed: " .. tostring(compileError or chunk))
+                warn("[DUBO] Core #" .. index .. " compile failed: " .. tostring(chunkOrError))
             end
         else
             warn("[DUBO] Core #" .. index .. " download failed: " .. tostring(source))
@@ -2866,9 +2898,11 @@ local function LoadDuboRemoteCores()
     end
 
     print("[DUBO] Remote cores loaded: " .. loaded .. "/" .. #urls)
+    if type(api.Notify) == "function" then
+        pcall(api.Notify, "DUBO Core", ("Loaded %d of %d remote modules"):format(loaded, #urls))
+    end
     return loaded
 end
-
 
 return {
     Loading = DuboLoading,
