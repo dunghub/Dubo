@@ -1,2 +1,2 @@
-script_key = "97da44e0c9e59f6dce6f52c49b3209a1"
+script_key = "519b6d635babe502cd4bd05065c00a54"
 loadstring(game:HttpGet("https://api.luasec.org/loader/3e0e248596df"))()
