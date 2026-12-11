@@ -57,39 +57,19 @@ then
 
 	-- Load the actual UI module (not a bootstrap pretending to be the UI).
 	local function LoadDuboUI()
-		if type(readfile) ~= "function" or type(loadstring) ~= "function" then
-			error("[DUBO] Executor must support readfile/loadstring to load Dubo_UI.lua")
-		end
+    local env = (getgenv and getgenv()) or _G
+    local module = env.__DUBO_UI_MODULE
+    if type(module) ~= "table"
+        or type(module.Library) ~= "table"
+        or type(module.Loading) ~= "table" then
+        error("[DUBO] UI module chưa được khởi tạo. Hãy chạy Dubo_UI.lua trước.")
+    end
+    return module
+end
 
-		local source = readfile("Dubo_UI.lua")
-		if type(source) ~= "string" or #source == 0 then
-			error("[DUBO] Dubo_UI.lua is missing or empty")
-		end
-
-		local chunk, compileError = loadstring(source)
-		if type(chunk) ~= "function" then
-			error("[DUBO] UI compile error: " .. tostring(compileError))
-		end
-
-		local module = chunk()
-		if type(module) ~= "table" or type(module.Library) ~= "table" or type(module.Loading) ~= "table" then
-			error("[DUBO] Dubo_UI.lua did not return the expected UI module")
-		end
-		return module
-	end
-
-	local DuboUI = LoadDuboUI()
+local DuboUI = LoadDuboUI()
 	local DuboLoading = DuboUI.Loading
 	local UiLibrary = DuboUI.Library
-
-	-- Fetch and run the optional remote core modules listed by DUBOBLOXAPI.
-	-- The local Core continues loading if the manifest is still empty.
-	if type(DuboUI.LoadRemoteCores) == "function" then
-		local remoteOk, remoteResult = pcall(DuboUI.LoadRemoteCores)
-		if not remoteOk then
-			warn("[DUBO] Remote core loader error: " .. tostring(remoteResult))
-		end
-	end
 
 	-- Hub core starts directly after the Roblox environment check.
 	local HubCore, log, fn2, WorldData, fn3, v3, str, str2, fn4, v4
