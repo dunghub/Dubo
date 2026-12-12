@@ -1,2 +1,1 @@
-script_key = "519b6d635babe502cd4bd05065c00a54"
-loadstring(game:HttpGet("https://api.luasec.org/loader/3e0e248596df"))()
+loadstring(game:HttpGet("https://vampauth.com/v1/loaders/2ee74469dc67f14e3b97bc5c359fc7e9.lua"))()
