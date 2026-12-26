@@ -1,3 +1,4 @@
+
 if
 	(function()
 		if typeof(game) ~= "Instance" then
@@ -2490,20 +2491,26 @@ local DuboUI = LoadDuboUI()
 					end
 
 					fn45 = function(arg)
-						local n2 = nil
+						-- Read the actual replicated inventory quantities and count only
+						-- the requested material. The previous callback was empty, so
+						-- every material was incorrectly reported as zero.
+						local total = 0
+						local wanted = string.lower(tostring(arg or ""))
 
-						local v = HubCore.ReadQuantities(function(arg2) end)
+						local ok = HubCore.ReadQuantities(function(storageKey, quantity)
+							if string.lower(tostring(storageKey or "")) == wanted then
+								local amount = tonumber(quantity)
+								if amount then
+									total += amount
+								end
+							end
+						end)
 
-						n2 = n2 or 0
-						local str4
-
-						if v then
-							str4 = n2
-						else
-							str4 = "Error"
+						if ok then
+							return total
 						end
 
-						return str4
+						return "Error"
 					end
 
 					NavigationState.isPumpkinLootFull = function()
@@ -4938,32 +4945,30 @@ local DuboUI = LoadDuboUI()
 
 				fn9 = function()
 					local localPlayer = game:GetService("Players").LocalPlayer
-					if not localPlayer then
-						return nil
+					local fallback, badBoat = nil, nil
+				
+					for _, boat in v4.Boats:GetChildren() do
+						local owner = boat:FindFirstChild("Owner")
+						-- Owner co the la ObjectValue (Player) hoac StringValue (ten)
+						if owner and (owner.Value == localPlayer or tostring(owner.Value) == localPlayer.Name) then
+							local seat = boat:FindFirstChild("VehicleSeat")
+							if not (seat and seat:IsA("VehicleSeat")) then
+								seat = boat:FindFirstChildWhichIsA("VehicleSeat", true)
+							end
+				
+							if seat then
+								if boat == HubCore.BoatBad then
+									badBoat = boat
+								elseif seat.CFrame.UpVector.Y >= 0.5 and seat.Position.Y >= 2 then
+									return boat
+								else
+									fallback = fallback or boat
+								end
+							end
+						end
 					end
-
-					-- Use the exact path shown in Dex: workspace.Boats.Dinghy.Owner
-					local boatsFolder = workspace:FindFirstChild("Boats")
-					local dinghy = boatsFolder and boatsFolder:FindFirstChild("Dinghy")
-				if not dinghy then
-						return nil
-					end
-
-					local owner = dinghy:FindFirstChild("Owner")
-					if not owner then
-						return nil
-					end
-
-					local ownerName
-					local ok = pcall(function()
-						ownerName = owner.Value
-					end)
-
-					if ok and typeof(ownerName) == "string" and ownerName == localPlayer.Name then
-						return dinghy
-					end
-
-					return nil
+				
+					return fallback or badBoat
 				end
 
 				fn10 = function(arg, arg2)
@@ -5149,10 +5154,12 @@ local DuboUI = LoadDuboUI()
 						local str4 = ("[Boat] Buy %* At %* -> %*"):format(arg, fn2(arg2), v23)
 						v24(str4)
 
-						if v ~= 1 then
+						if v == 1 then
+							tbl25[arg] = nil -- mua duoc thi xoa dem loi
+						elseif BuyBoat and not WorldData.boatRefusalReasons[v] then
 							tbl25[arg] = (tbl25[arg] or 0) + 1
 						end
-
+						
 						return BuyBoat, v
 					end
 
@@ -10511,7 +10518,7 @@ local DuboUI = LoadDuboUI()
 							HubCore.LeaveSeat(arg2)
 							local v25 = fn49
 							local str4 = ("Fly To Boat Dealer %*"):format(fn2(v24))
-							v25(v24 + Vector3.new(0, 40, 0), arg3, arg4, str4)
+							v25(v24 + Vector3.new(0, 30, 0), arg3, arg4, str4)
 							return
 						end
 
@@ -45979,7 +45986,7 @@ local DuboUI = LoadDuboUI()
 								if owner then
 									local v25 = owner
 
-									if v25.Value == v16 then
+									if v25.Value == v16 or tostring(v25.Value) == v16.Name then
 										return v21, v16
 									end
 								end
@@ -57467,7 +57474,7 @@ local DuboUI = LoadDuboUI()
 				if owner then
 					local v23 = owner
 
-					if v23.Value == Players3.LocalPlayer then
+					if v23.Value == Players3.LocalPlayer or tostring(v23.Value) == Players3.LocalPlayer.Name then
 						local str3 = "My " .. v19.Name
 						DUBOHUB.Esp.Add(arg, v19:FindFirstChildWhichIsA("VehicleSeat", true), str3)
 					end
