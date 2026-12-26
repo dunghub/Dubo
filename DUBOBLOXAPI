@@ -5165,34 +5165,61 @@ local DuboUI = LoadDuboUI()
 					local tbl25 = {}
 
 					local lastBought = -math.huge
-					fn50 = function(arg, arg2)
-						-- co thuyen dung ten nhung ghe chua load: tai vung do, KHONG mua
+					-- thuyen cua minh ma ghe chi la Part: tha roi tu tren xuong, khong quay ve NPC
+					HubCore.SitPartBoat = function()
 						local player = game:GetService("Players").LocalPlayer
+						local character = player.Character
+						local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+						local root = character and character:FindFirstChild("HumanoidRootPart")
+						if not (humanoid and root and humanoid.Health > 0) then
+							return false
+						end
+					
 						for _, boat in workspace.Boats:GetChildren() do
 							local owner = boat:FindFirstChild("Owner")
+							local part = boat:FindFirstChild("VehicleSeat")
 							if owner and boat ~= HubCore.BoatBad
 								and (owner.Value == player or tostring(owner.Value) == player.Name)
+								and part and part:IsA("BasePart")
 								and not boat:FindFirstChildWhichIsA("VehicleSeat", true)
 							then
-								local part = boat:FindFirstChild("VehicleSeat")
-								local kids = {}
-								if part then
-									for _, c in part:GetChildren() do
-										table.insert(kids, c.ClassName)
-									end
+								local function seated()
+									return humanoid.SeatPart ~= nil or humanoid.Sit
 								end
-								local info = ("VS=%* con=%*"):format(part and part.ClassName or "nil", table.concat(kids, ","))
-								log("[Boat] " .. info)
-								pcall(player.RequestStreamAroundAsync, player, boat:GetPivot().Position, 3)
-								-- bay thang vao cuc ghe
-								local target = part and part:IsA("BasePart") and part.Position + Vector3.new(0, 2, 0)
-									or boat:GetPivot().Position + Vector3.new(0, 8, 0)
-								fn30(target, { Height = 0 })
-								task.wait(0.5)
-								return false
+					
+								if not seated() then
+									local limit = os.clock() + 6
+									while os.clock() < limit and (part.Position + Vector3.new(0, 4, 0) - root.Position).Magnitude > 3 do
+										fn30(part.Position + Vector3.new(0, 4, 0), { Height = 0 })
+										task.wait(0.1)
+									end
+					
+									v3(nil)
+									root.AssemblyLinearVelocity = Vector3.zero
+									root.CFrame = part.CFrame * CFrame.new(0, 4, 0)
+					
+									local drop = os.clock() + 2
+									repeat
+										task.wait(0.1)
+									until seated() or os.clock() > drop
+								else
+									task.wait(2)
+								end
+					
+								local seat = humanoid.SeatPart
+								log(("SP=%* sit=%* %*"):format(seat and seat.ClassName or "nil", humanoid.Sit, seat and seat.Name or ""))
+								return true
 							end
 						end
-						
+					
+						return false
+					end
+
+					fn50 = function(arg, arg2)
+						if HubCore.SitPartBoat() then
+							return false
+						end
+
 						-- chot chan: vua mua xong thi 15 giay sau moi duoc mua tiep
 						if os.clock() - lastBought < 15 then
 							log("[Boat] Vua mua, cho nhan dien thuyen")
@@ -6063,6 +6090,10 @@ local DuboUI = LoadDuboUI()
 									state = 17
 								elseif state == 16 then
 									if v30 > 2000 then
+										if HubCore.SitPartBoat() then
+											return
+										end
+
 										local v = v31
 
 										if (v - v26.Position).Magnitude > 12 then
@@ -10562,6 +10593,10 @@ local DuboUI = LoadDuboUI()
 							local v24 = tikiBoatDealerPosition
 							v = magnitude
 							v23 = v24
+						end
+
+						if HubCore.SitPartBoat() then
+							return
 						end
 
 						if (v23 - arg3.Position).Magnitude > 12 then
