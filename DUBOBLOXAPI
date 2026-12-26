@@ -4947,7 +4947,7 @@ local DuboUI = LoadDuboUI()
 					local localPlayer = game:GetService("Players").LocalPlayer
 					local fallback, badBoat = nil, nil
 				
-					for _, boat in v4.Boats:GetChildren() do
+					for _, boat in workspace.Boats:GetChildren() do -- workspace.Boats.<thuyen>.Owner
 						local owner = boat:FindFirstChild("Owner")
 						-- Owner co the la ObjectValue (Player) hoac StringValue (ten)
 						if owner and (owner.Value == localPlayer or tostring(owner.Value) == localPlayer.Name) then
@@ -5148,13 +5148,37 @@ local DuboUI = LoadDuboUI()
 				do
 					local tbl25 = {}
 
+					local lastBought = -math.huge
 					fn50 = function(arg, arg2)
+						-- co thuyen dung ten nhung ghe chua load: tai vung do, KHONG mua
+						local player = game:GetService("Players").LocalPlayer
+						for _, boat in workspace.Boats:GetChildren() do
+							local owner = boat:FindFirstChild("Owner")
+							if owner and boat ~= HubCore.BoatBad
+								and (owner.Value == player or tostring(owner.Value) == player.Name)
+								and not boat:FindFirstChildWhichIsA("VehicleSeat", true)
+							then
+								local part = boat:FindFirstChild("VehicleSeat")
+		log(("[Boat] Co thuyen %*, cho load ghe (VehicleSeat: %*)"):format(boat.Name, part and part.ClassName or "khong co"))
+								pcall(player.RequestStreamAroundAsync, player, boat:GetPivot().Position, 3)
+								task.wait(0.5)
+								return false
+							end
+						end
+						
+						-- chot chan: vua mua xong thi 15 giay sau moi duoc mua tiep
+						if os.clock() - lastBought < 15 then
+							log("[Boat] Vua mua, cho nhan dien thuyen")
+							return false
+						end
+						
 						local BuyBoat, v, v23 = HubCore.Invoke("BuyBoat", arg)
 						local v24 = log
 						local str4 = ("[Boat] Buy %* At %* -> %*"):format(arg, fn2(arg2), v23)
 						v24(str4)
 
 						if v == 1 then
+							lastBought = os.clock()
 							tbl25[arg] = nil -- mua duoc thi xoa dem loi
 						elseif BuyBoat and not WorldData.boatRefusalReasons[v] then
 							tbl25[arg] = (tbl25[arg] or 0) + 1
@@ -12599,7 +12623,7 @@ local DuboUI = LoadDuboUI()
 										fn69(v34, humanoid, v23, v25)
 										return
 									end
-									flag10 = v35.Name == v34
+									flag10 = true -- co thuyen cua minh thi dung, khong mua lai vi khac loai
 								else
 									vehicleSeat = v35
 									v41 = v35
@@ -12612,7 +12636,7 @@ local DuboUI = LoadDuboUI()
 										fn69(v34, humanoid, v23, v25)
 										return
 									end
-									flag10 = v35.Name == v34
+									flag10 = true -- co thuyen cua minh thi dung, khong mua lai vi khac loai
 								end
 
 								if not flag10 then
@@ -12627,10 +12651,6 @@ local DuboUI = LoadDuboUI()
 									return
 								end
 
-								if v35.Name ~= v34 then
-									fn69(v34, humanoid, v23, v25)
-									return
-								end
 
 								if not humanoid2 then
 									state = 8
