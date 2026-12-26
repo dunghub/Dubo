@@ -4937,74 +4937,33 @@ local DuboUI = LoadDuboUI()
 				end
 
 				fn9 = function()
-					local Players = game:GetService("Players")
-					local localPlayer = Players.LocalPlayer
-					local boatsFolder = workspace:FindFirstChild("Boats") or v4:FindFirstChild("Boats")
-
-					if not localPlayer or not boatsFolder then
+					local localPlayer = game:GetService("Players").LocalPlayer
+					if not localPlayer then
 						return nil
 					end
 
-					local playerName = localPlayer.Name
-					local playerUserId = localPlayer.UserId
-					local fallbackBoat = nil
-					local preferredBoat = nil
-
-					local function IsLocalOwner(boat)
-						local owner = boat:FindFirstChild("Owner", true)
-						local ownerValue
-
-						if owner then
-							pcall(function()
-								ownerValue = owner.Value
-							end)
-						end
-
-						if typeof(ownerValue) == "Instance" then
-							if ownerValue == localPlayer then
-								return true
-							end
-							if ownerValue:IsA("Player") then
-								return ownerValue.Name == playerName or ownerValue.UserId == playerUserId
-							end
-						elseif typeof(ownerValue) == "string" then
-							return ownerValue == playerName
-						elseif typeof(ownerValue) == "number" then
-							return ownerValue == playerUserId
-						end
-
-						local ownerAttribute = boat:GetAttribute("Owner")
-						if typeof(ownerAttribute) == "string" then
-							return ownerAttribute == playerName
-						elseif typeof(ownerAttribute) == "number" then
-							return ownerAttribute == playerUserId
-						end
-
-						return false
+					-- Use the exact path shown in Dex: workspace.Boats.Dinghy.Owner
+					local boatsFolder = workspace:FindFirstChild("Boats")
+					local dinghy = boatsFolder and boatsFolder:FindFirstChild("Dinghy")
+				if not dinghy then
+						return nil
 					end
 
-					-- Prefer the exact Dinghy path shown in Dex, then inspect other boats.
-					local dinghy = boatsFolder:FindFirstChild("Dinghy")
-					if dinghy and IsLocalOwner(dinghy) then
-						fallbackBoat = dinghy
-						local seat = dinghy:FindFirstChildWhichIsA("VehicleSeat", true)
-						if seat and seat.CFrame.UpVector.Y >= 0.5 and seat.Position.Y >= 2 then
-							return dinghy
-						end
+					local owner = dinghy:FindFirstChild("Owner")
+					if not owner then
+						return nil
 					end
 
-					for _, boat in ipairs(boatsFolder:GetChildren()) do
-						if boat ~= dinghy and IsLocalOwner(boat) then
-							fallbackBoat = fallbackBoat or boat
-							local seat = boat:FindFirstChildWhichIsA("VehicleSeat", true)
-							if seat and seat.CFrame.UpVector.Y >= 0.5 and seat.Position.Y >= 2 then
-								preferredBoat = boat
-								break
-							end
-						end
+					local ownerName
+					local ok = pcall(function()
+						ownerName = owner.Value
+					end)
+
+					if ok and typeof(ownerName) == "string" and ownerName == localPlayer.Name then
+						return dinghy
 					end
 
-					return preferredBoat or fallbackBoat
+					return nil
 				end
 
 				fn10 = function(arg, arg2)
@@ -10552,7 +10511,7 @@ local DuboUI = LoadDuboUI()
 							HubCore.LeaveSeat(arg2)
 							local v25 = fn49
 							local str4 = ("Fly To Boat Dealer %*"):format(fn2(v24))
-							v25(v24 + Vector3.new(0, 30, 0), arg3, arg4, str4)
+							v25(v24 + Vector3.new(0, 40, 0), arg3, arg4, str4)
 							return
 						end
 
