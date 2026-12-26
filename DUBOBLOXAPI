@@ -1,3 +1,9 @@
+-- giam RAM luc bat: doi game load xong roi moi nap script
+if not game:IsLoaded() then
+	game.Loaded:Wait()
+end
+task.wait(2)
+
 
 if
 	(function()
@@ -379,8 +385,8 @@ local DuboUI = LoadDuboUI()
 													v.isTrimmed = true
 													local v30 = readfile(txt)
 
-													if #v30 > 8000000 then
-														writefile(txt, string.sub(v30, -2000000))
+													if #v30 > 500000 then
+														writefile(txt, string.sub(v30, -100000))
 													end
 												end
 
@@ -513,8 +519,8 @@ local DuboUI = LoadDuboUI()
 													v.isTrimmed = true
 													local v30 = readfile(txt)
 
-													if #v30 > 8000000 then
-														writefile(txt, string.sub(v30, -2000000))
+													if #v30 > 500000 then
+														writefile(txt, string.sub(v30, -100000))
 													end
 												end
 
@@ -648,8 +654,8 @@ local DuboUI = LoadDuboUI()
 												v.isTrimmed = true
 												local v27 = readfile(txt)
 
-												if #v27 > 8000000 then
-													writefile(txt, string.sub(v27, -2000000))
+												if #v27 > 500000 then
+													writefile(txt, string.sub(v27, -100000))
 												end
 											end
 
@@ -5161,6 +5167,8 @@ local DuboUI = LoadDuboUI()
 								local part = boat:FindFirstChild("VehicleSeat")
 		log(("[Boat] Co thuyen %*, cho load ghe (VehicleSeat: %*)"):format(boat.Name, part and part.ClassName or "khong co"))
 								pcall(player.RequestStreamAroundAsync, player, boat:GetPivot().Position, 3)
+								-- bay lai thuyen de ghe load ra
+								fn30(boat:GetPivot().Position + Vector3.new(0, 15, 0), { Height = 0 })
 								task.wait(0.5)
 								return false
 							end
@@ -26838,7 +26846,7 @@ local DuboUI = LoadDuboUI()
 					end
 
 					local v23 = readfile(txt)
-					local flag5 = #v23 > 8000000
+					local flag5 = #v23 > 500000
 					local str4
 
 					if identifyexecutor then
