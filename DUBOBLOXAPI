@@ -5166,7 +5166,7 @@ local DuboUI = LoadDuboUI()
 
 					local lastBought = -math.huge
 					-- thuyen cua minh ma ghe chi la Part: tha roi tu tren xuong, khong quay ve NPC
-					HubCore.SitPartBoat = function()
+					HubCore.SitPartBoat = function(dest)
 						local player = game:GetService("Players").LocalPlayer
 						local character = player.Character
 						local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -5189,14 +5189,14 @@ local DuboUI = LoadDuboUI()
 					
 								if not seated() then
 									local limit = os.clock() + 6
-									while os.clock() < limit and (part.Position + Vector3.new(0, 4, 0) - root.Position).Magnitude > 3 do
-										fn30(part.Position + Vector3.new(0, 4, 0), { Height = 0 })
+									while os.clock() < limit and (part.Position + Vector3.new(0, 15, 0) - root.Position).Magnitude > 3 do
+										fn30(part.Position + Vector3.new(0, 15, 0), { Height = 0 })
 										task.wait(0.1)
 									end
 					
 									v3(nil)
 									root.AssemblyLinearVelocity = Vector3.zero
-									root.CFrame = part.CFrame * CFrame.new(0, 4, 0)
+									root.CFrame = part.CFrame * CFrame.new(0, 15, 0)
 					
 									local drop = os.clock() + 2
 									repeat
@@ -5206,6 +5206,35 @@ local DuboUI = LoadDuboUI()
 									task.wait(2)
 								end
 					
+								-- ghe Part: tu day ca thuyen lan nguoi ve dich, moi lan goi chay 1 giay
+								if dest and seated() then
+									local RunService = game:GetService("RunService")
+									local speed = tonumber(tbl8.BoatSpeed) or 200
+								
+									for _, p in boat:GetDescendants() do
+										if p:IsA("BasePart") then
+											p.CanCollide = false
+										end
+									end
+								
+									local stop = os.clock() + 1
+									while os.clock() < stop and seated() and boat.Parent do
+										local dt = RunService.Heartbeat:Wait()
+										local pivot = boat:GetPivot()
+										local flat = Vector3.new(dest.X - pivot.X, 0, dest.Z - pivot.Z)
+										if flat.Magnitude <= 200 then
+											break
+										end
+								
+										local nextPivot = pivot + flat.Unit * math.min(flat.Magnitude, speed * dt)
+										local offset = pivot:ToObjectSpace(root.CFrame)
+										boat:PivotTo(nextPivot)
+										root.CFrame = nextPivot * offset
+										part.AssemblyLinearVelocity = Vector3.zero
+										root.AssemblyLinearVelocity = Vector3.zero
+									end
+								end
+								
 								local seat = humanoid.SeatPart
 								log(("SP=%* sit=%* %*"):format(seat and seat.ClassName or "nil", humanoid.Sit, seat and seat.Name or ""))
 								return true
@@ -6090,7 +6119,7 @@ local DuboUI = LoadDuboUI()
 									state = 17
 								elseif state == 16 then
 									if v30 > 2000 then
-										if HubCore.SitPartBoat() then
+										if HubCore.SitPartBoat(v23) then
 											return
 										end
 
