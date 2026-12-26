@@ -4949,6 +4949,58 @@ local DuboUI = LoadDuboUI()
 					end
 				end
 
+				-- ghe moi: Part ten VehicleSeat, game han nguoi vao bang Weld (SeatPart = nil)
+				HubCore.FindSeat = function(boat)
+					local seat = boat:FindFirstChildWhichIsA("VehicleSeat", true)
+					local part = boat:FindFirstChild("VehicleSeat")
+					return seat or (part and part:IsA("BasePart") and part) or nil
+				end
+				
+				HubCore.SeatWeld = function(seat)
+					local old = seat:FindFirstChild("SeatWeld")
+					if old then
+						return old
+					end
+					for _, joint in seat:GetJoints() do
+						if joint:IsA("JointInstance") or joint:IsA("WeldConstraint") then
+							local other = joint.Part0 == seat and joint.Part1 or joint.Part0
+							local model = other and other:FindFirstAncestorOfClass("Model")
+							local humanoid = model and model:FindFirstChildOfClass("Humanoid")
+							if humanoid then
+								return joint, humanoid
+							end
+						end
+					end
+					return nil
+				end
+				
+				HubCore.Occupant = function(seat)
+					if seat:IsA("Seat") or seat:IsA("VehicleSeat") then
+						return seat.Occupant
+					end
+					local _, humanoid = HubCore.SeatWeld(seat)
+					return humanoid
+				end
+				
+				HubCore.SeatOf = function(humanoid)
+					if humanoid.SeatPart then
+						return humanoid.SeatPart
+					end
+					if not humanoid.Sit then
+						return nil
+					end
+					for _, boat in workspace.Boats:GetChildren() do
+						local part = boat:FindFirstChild("VehicleSeat")
+						if part and part:IsA("BasePart") then
+							local _, sitter = HubCore.SeatWeld(part)
+							if sitter == humanoid then
+								return part
+							end
+						end
+					end
+					return nil
+				end
+
 				fn9 = function()
 					local localPlayer = game:GetService("Players").LocalPlayer
 					local fallback, badBoat = nil, nil
@@ -4957,11 +5009,8 @@ local DuboUI = LoadDuboUI()
 						local owner = boat:FindFirstChild("Owner")
 						-- Owner co the la ObjectValue (Player) hoac StringValue (ten)
 						if owner and (owner.Value == localPlayer or tostring(owner.Value) == localPlayer.Name) then
-							local seat = boat:FindFirstChild("VehicleSeat")
-							if not (seat and seat:IsA("VehicleSeat")) then
-								seat = boat:FindFirstChildWhichIsA("VehicleSeat", true)
-							end
-				
+							local seat = HubCore.FindSeat(boat)
+
 							if seat then
 								if boat == HubCore.BoatBad then
 									badBoat = boat
@@ -5049,7 +5098,7 @@ local DuboUI = LoadDuboUI()
 						return log(str4)
 					end
 
-					if arg2.Occupant and arg2.Occupant ~= arg3 then
+					if HubCore.Occupant(arg2) and HubCore.Occupant(arg2) ~= arg3 then
 						local str4 = ("[Boat] Seat Taken %*"):format(arg.Name)
 						return log(str4)
 					end
@@ -5065,23 +5114,23 @@ local DuboUI = LoadDuboUI()
 					while true do
 						arg3.PlatformStand = false
 
-						if arg3.SeatPart and arg3.SeatPart ~= arg2 then
+						if HubCore.SeatOf(arg3) and HubCore.SeatOf(arg3) ~= arg2 then
 							arg3.Sit = false
 							task.wait(0.2)
 						end
 
 						arg4.AssemblyLinearVelocity = Vector3.zero
-						-- dat tren ghe 2 stud roi tha cho rot xuong
+						-- dat tren ghe 15 stud roi tha cho rot xuong
 						v3(nil)
-						arg4.CFrame = arg2.CFrame * CFrame.new(0, 2, 0)
-						local drop = os.clock() + 1
+						arg4.CFrame = arg2.CFrame * CFrame.new(0, 15, 0)
+						local drop = os.clock() + 2
 						repeat
 							task.wait(0.1)
-						until arg3.SeatPart == arg2 or os.clock() > drop
+						until HubCore.SeatOf(arg3) == arg2 or os.clock() > drop
 						-- rot khong trung thi moi goi Sit
-						if arg3.SeatPart ~= arg2 then
-							arg4.CFrame = arg2.CFrame * CFrame.new(0, 2, 0)
-							pcall(arg2.Sit, arg2, arg3)
+						if HubCore.SeatOf(arg3) ~= arg2 then
+							arg4.CFrame = arg2.CFrame * CFrame.new(0, 15, 0)
+							pcall(function() arg2:Sit(arg3) end)
 						end
 						local v26 = n6
 						local v27 = n3
@@ -5094,7 +5143,7 @@ local DuboUI = LoadDuboUI()
 
 						while true do
 							task.wait(0.1)
-							local flag6 = arg3.SeatPart == arg2
+							local flag6 = HubCore.SeatOf(arg3) == arg2
 							local seatWeld, v36
 
 							if flag6 then
@@ -5102,7 +5151,7 @@ local DuboUI = LoadDuboUI()
 								local v38 = v32
 								local v39 = v33
 
-								seatWeld = arg2:FindFirstChild("SeatWeld")
+								seatWeld = HubCore.SeatWeld(arg2)
 								v = v37
 								v23 = v38
 								v24 = v39
@@ -5134,7 +5183,7 @@ local DuboUI = LoadDuboUI()
 						n3 = v23
 						n4 = v24
 
-						if arg3.SeatPart == arg2 and arg2:FindFirstChild("SeatWeld") then
+						if HubCore.SeatOf(arg3) == arg2 and HubCore.SeatWeld(arg2) then
 							local v37 = log
 							local str4 = ("[Boat] Sit %* -> Seated Try %*"):format(arg.Name, n7)
 							v37(str4)
@@ -5165,91 +5214,8 @@ local DuboUI = LoadDuboUI()
 					local tbl25 = {}
 
 					local lastBought = -math.huge
-					-- thuyen cua minh ma ghe chi la Part: tha roi tu tren xuong, khong quay ve NPC
-					HubCore.SitPartBoat = function(dest)
-						local player = game:GetService("Players").LocalPlayer
-						local character = player.Character
-						local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-						local root = character and character:FindFirstChild("HumanoidRootPart")
-						if not (humanoid and root and humanoid.Health > 0) then
-							return false
-						end
-					
-						for _, boat in workspace.Boats:GetChildren() do
-							local owner = boat:FindFirstChild("Owner")
-							local part = boat:FindFirstChild("VehicleSeat")
-							if owner and boat ~= HubCore.BoatBad
-								and (owner.Value == player or tostring(owner.Value) == player.Name)
-								and part and part:IsA("BasePart")
-								and not boat:FindFirstChildWhichIsA("VehicleSeat", true)
-							then
-								local function seated()
-									return humanoid.SeatPart ~= nil or humanoid.Sit
-								end
-					
-								if not seated() then
-									local limit = os.clock() + 6
-									while os.clock() < limit and (part.Position + Vector3.new(0, 15, 0) - root.Position).Magnitude > 3 do
-										fn30(part.Position + Vector3.new(0, 15, 0), { Height = 0 })
-										task.wait(0.1)
-									end
-					
-									v3(nil)
-									root.AssemblyLinearVelocity = Vector3.zero
-									root.CFrame = part.CFrame * CFrame.new(0, 15, 0)
-					
-									local drop = os.clock() + 2
-									repeat
-										task.wait(0.1)
-									until seated() or os.clock() > drop
-								else
-									task.wait(2)
-								end
-					
-								-- ghe Part: tu day ca thuyen lan nguoi ve dich, moi lan goi chay 1 giay
-								if dest and seated() then
-									local RunService = game:GetService("RunService")
-									local speed = tonumber(tbl8.BoatSpeed) or 200
-								
-									for _, p in boat:GetDescendants() do
-										if p:IsA("BasePart") then
-											p.CanCollide = false
-										end
-									end
-								
-									local stop = os.clock() + 1
-									while os.clock() < stop and seated() and boat.Parent do
-										local dt = RunService.Heartbeat:Wait()
-										local pivot = boat:GetPivot()
-										local flat = Vector3.new(dest.X - pivot.X, 0, dest.Z - pivot.Z)
-										if flat.Magnitude <= 200 then
-											break
-										end
-								
-										local nextPivot = pivot + flat.Unit * math.min(flat.Magnitude, speed * dt)
-										local offset = pivot:ToObjectSpace(root.CFrame)
-										boat:PivotTo(nextPivot)
-										root.CFrame = nextPivot * offset
-										part.AssemblyLinearVelocity = Vector3.zero
-										root.AssemblyLinearVelocity = Vector3.zero
-									end
-								end
-								
-								local seat = humanoid.SeatPart
-								log(("SP=%* sit=%* %*"):format(seat and seat.ClassName or "nil", humanoid.Sit, seat and seat.Name or ""))
-								return true
-							end
-						end
-					
-						return false
-					end
-
 					fn50 = function(arg, arg2)
-						if HubCore.SitPartBoat() then
-							return false
-						end
-
-						-- chot chan: vua mua xong thi 15 giay sau moi duoc mua tiep
+												-- chot chan: vua mua xong thi 15 giay sau moi duoc mua tiep
 						if os.clock() - lastBought < 15 then
 							log("[Boat] Vua mua, cho nhan dien thuyen")
 							return false
@@ -5295,7 +5261,7 @@ local DuboUI = LoadDuboUI()
 							tbl26.Connection = game:GetService("RunService").Heartbeat:Connect(function(Y)
 								local g =
 									Vector3.new(arg2.Position.X - arg.Position.X, 0, arg2.Position.Z - arg.Position.Z)
-								if g.Magnitude < 30 or arg.Occupant or not boat.Parent or os.clock() - now > 25 then
+								if g.Magnitude < 30 or HubCore.Occupant(arg) or not boat.Parent or os.clock() - now > 25 then
 									tbl26.Connection:Disconnect()
 									tbl26.Connection = nil
 									tbl26.Boat = nil
@@ -5324,7 +5290,7 @@ local DuboUI = LoadDuboUI()
 										0,
 										arg2.Position.Z - arg.Position.Z
 									)
-									if g.Magnitude < 30 or arg.Occupant or not boat.Parent or os.clock() - now > 25 then
+									if g.Magnitude < 30 or HubCore.Occupant(arg) or not boat.Parent or os.clock() - now > 25 then
 										tbl26.Connection:Disconnect()
 										tbl26.Connection = nil
 										tbl26.Boat = nil
@@ -5349,7 +5315,7 @@ local DuboUI = LoadDuboUI()
 							tbl26.Connection = game:GetService("RunService").Heartbeat:Connect(function(Y)
 								local g =
 									Vector3.new(arg2.Position.X - arg.Position.X, 0, arg2.Position.Z - arg.Position.Z)
-								if g.Magnitude < 30 or arg.Occupant or not boat.Parent or os.clock() - now > 25 then
+								if g.Magnitude < 30 or HubCore.Occupant(arg) or not boat.Parent or os.clock() - now > 25 then
 									tbl26.Connection:Disconnect()
 									tbl26.Connection = nil
 									tbl26.Boat = nil
@@ -5880,7 +5846,7 @@ local DuboUI = LoadDuboUI()
 											local flag12 = v27 ~= HubCore.BoatBad
 
 											if flag12 then
-												flag5 = v25.SeatPart == vehicleSeat
+												flag5 = HubCore.SeatOf(v25) == vehicleSeat
 												if flag5 then
 													state = 4
 													continue
@@ -5911,7 +5877,7 @@ local DuboUI = LoadDuboUI()
 
 									state = 14
 								elseif state == 5 then
-									vehicleSeat = v27:FindFirstChildWhichIsA("VehicleSeat", true)
+									vehicleSeat = HubCore.FindSeat(v27)
 									if v27 then
 										state = 7
 										continue
@@ -5929,7 +5895,7 @@ local DuboUI = LoadDuboUI()
 											local flag12 = v27 ~= HubCore.BoatBad
 
 											if flag12 then
-												flag5 = v25.SeatPart == vehicleSeat
+												flag5 = HubCore.SeatOf(v25) == vehicleSeat
 												if flag5 then
 													state = 6
 													continue
@@ -5983,7 +5949,7 @@ local DuboUI = LoadDuboUI()
 										local flag11 = v27 ~= HubCore.BoatBad
 
 										if flag11 then
-											flag5 = v25.SeatPart == vehicleSeat
+											flag5 = HubCore.SeatOf(v25) == vehicleSeat
 											if flag5 then
 												state = 9
 												continue
@@ -6034,12 +6000,12 @@ local DuboUI = LoadDuboUI()
 										continue
 									end
 
-									if vehicleSeat.Occupant ~= nil then
+									if HubCore.Occupant(vehicleSeat) ~= nil then
 										state = 13
 										continue
 									end
 
-									if v25.SeatPart == vehicleSeat then
+									if HubCore.SeatOf(v25) == vehicleSeat then
 										state = 13
 										continue
 									end
@@ -6111,7 +6077,7 @@ local DuboUI = LoadDuboUI()
 										return
 									end
 
-									if v25.SeatPart == vehicleSeat then
+									if HubCore.SeatOf(v25) == vehicleSeat then
 										state = 18
 										continue
 									end
@@ -6119,11 +6085,7 @@ local DuboUI = LoadDuboUI()
 									state = 17
 								elseif state == 16 then
 									if v30 > 2000 then
-										if HubCore.SitPartBoat(v23) then
-											return
-										end
-
-										local v = v31
+																				local v = v31
 
 										if (v - v26.Position).Magnitude > 12 then
 											local v48 = fn49
@@ -6177,7 +6139,7 @@ local DuboUI = LoadDuboUI()
 											return
 										end
 									else
-										if v25.SeatPart == vehicleSeat then
+										if HubCore.SeatOf(v25) == vehicleSeat then
 											state = 18
 											continue
 										end
@@ -6196,7 +6158,7 @@ local DuboUI = LoadDuboUI()
 									v(n9, v26, v29, str5)
 									return
 								elseif state == 18 then
-									if v25.SeatPart ~= vehicleSeat then
+									if HubCore.SeatOf(v25) ~= vehicleSeat then
 										fn31(v27, vehicleSeat, v25, v26)
 										return
 									end
@@ -6204,12 +6166,12 @@ local DuboUI = LoadDuboUI()
 									state = 19
 								end
 							elseif state == 19 then
-								if vehicleSeat:FindFirstChild("SeatWeld") then
+								if HubCore.SeatWeld(vehicleSeat) then
 									state = 20
 									continue
 								end
 
-								if v25.SeatPart ~= vehicleSeat then
+								if HubCore.SeatOf(v25) ~= vehicleSeat then
 									state = 20
 									continue
 								end
@@ -6224,7 +6186,7 @@ local DuboUI = LoadDuboUI()
 								local flag10
 
 								if state == 20 then
-									if not vehicleSeat:FindFirstChild("SeatWeld") then
+									if not HubCore.SeatWeld(vehicleSeat) then
 										log("[Boat] No Seat Weld, Sit Again")
 										v25.Sit = false
 										return
@@ -6351,7 +6313,7 @@ local DuboUI = LoadDuboUI()
 									end)
 									tbl28 = {}
 									connection2 = RunService.Stepped:Connect(function()
-										if v25.SeatPart ~= vehicleSeat then
+										if HubCore.SeatOf(v25) ~= vehicleSeat then
 											return
 										end
 										for Y, Y in character:GetChildren() do
@@ -6388,7 +6350,7 @@ local DuboUI = LoadDuboUI()
 											return nil
 										end
 
-										if v25.SeatPart ~= vehicleSeat then
+										if HubCore.SeatOf(v25) ~= vehicleSeat then
 											return "Unseated"
 										end
 
@@ -6553,7 +6515,7 @@ local DuboUI = LoadDuboUI()
 									v46 = v
 									state = 31
 								elseif state == 27 then
-									pcall(vehicleSeat.Sit, vehicleSeat, v25)
+									pcall(function() vehicleSeat:Sit(v25) end)
 									n8 = os.clock() + 2
 									state = 28
 								elseif state == 28 then
@@ -6562,12 +6524,12 @@ local DuboUI = LoadDuboUI()
 										state = 30
 										continue
 									end
-									flag9 = v25.SeatPart == vehicleSeat
+									flag9 = HubCore.SeatOf(v25) == vehicleSeat
 									if not flag9 then
 										state = 29
 										continue
 									end
-									flag9 = vehicleSeat:FindFirstChild("SeatWeld")
+									flag9 = HubCore.SeatWeld(vehicleSeat)
 									state = 29
 								elseif state == 29 then
 									flag8 = not flag9
@@ -6583,7 +6545,7 @@ local DuboUI = LoadDuboUI()
 										local str5 = "[Boat] Sit Again -> %*"
 										local str6
 
-										if v25.SeatPart == vehicleSeat then
+										if HubCore.SeatOf(v25) == vehicleSeat then
 											str6 = "Seated"
 										else
 											str6 = "Failed"
@@ -10624,11 +10586,7 @@ local DuboUI = LoadDuboUI()
 							v23 = v24
 						end
 
-						if HubCore.SitPartBoat() then
-							return
-						end
-
-						if (v23 - arg3.Position).Magnitude > 12 then
+												if (v23 - arg3.Position).Magnitude > 12 then
 							local v24 = v23
 							HubCore.LeaveSeat(arg2)
 							local v25 = fn49
@@ -11767,7 +11725,7 @@ local DuboUI = LoadDuboUI()
 					end
 
 					HubCore.LeaveSeat = function(arg)
-						if arg.SeatPart then
+						if HubCore.SeatOf(arg) then
 							arg.Sit = false
 						end
 					end
@@ -12524,11 +12482,11 @@ local DuboUI = LoadDuboUI()
 								humanoid = v23.Parent:FindFirstChildOfClass("Humanoid")
 
 								if v41 == "Sea3" then
-									seatPart = humanoid.SeatPart
+									seatPart = HubCore.SeatOf(humanoid)
 									flag5 = seatPart ~= nil
 
 									if flag5 then
-										flag5 = not seatPart:FindFirstChild("SeatWeld")
+										flag5 = not HubCore.SeatWeld(seatPart)
 										v26 = SeaDodge
 										if not flag5 then
 											state = 2
@@ -12703,7 +12661,7 @@ local DuboUI = LoadDuboUI()
 								local v41, flag10
 
 								if v35 then
-									vehicleSeat = v35:FindFirstChildWhichIsA("VehicleSeat", true)
+									vehicleSeat = HubCore.FindSeat(v35)
 									v41 = v35
 									if v41 then
 										state = 7
@@ -12762,7 +12720,7 @@ local DuboUI = LoadDuboUI()
 								parent = nil
 
 								if
-									humanoid.SeatPart ~= vehicleSeat
+									HubCore.SeatOf(humanoid) ~= vehicleSeat
 									and (vehicleSeat.Position + Vector3.new(0, 3, 0) - v23.Position).Magnitude > 12
 								then
 									local v41 = fn49
@@ -12772,7 +12730,7 @@ local DuboUI = LoadDuboUI()
 									return
 								end
 
-								if humanoid.SeatPart ~= vehicleSeat then
+								if HubCore.SeatOf(humanoid) ~= vehicleSeat then
 									fn31(v35, vehicleSeat, humanoid, v23)
 									return
 								end
@@ -13581,12 +13539,12 @@ local DuboUI = LoadDuboUI()
 							end
 
 							local v28 = fn9()
-							local vehicleSeat = v28 and v28:FindFirstChildWhichIsA("VehicleSeat", true)
+							local vehicleSeat = v28 and HubCore.FindSeat(v28)
 							local flag11 = vehicleSeat ~= nil
 							local flag12
 
 							if flag11 then
-								flag12 = humanoid ~= nil and humanoid.SeatPart == vehicleSeat
+								flag12 = humanoid ~= nil and HubCore.SeatOf(humanoid) == vehicleSeat
 							else
 								flag12 = flag11
 							end
@@ -13993,7 +13951,7 @@ local DuboUI = LoadDuboUI()
 									end
 
 									if flag19 and v35 > NavigationState.boatDistance then
-										flag20 = humanoid ~= nil and humanoid.SeatPart ~= nil
+										flag20 = humanoid ~= nil and HubCore.SeatOf(humanoid) ~= nil
 										v43 = fn82
 										str8 = ("Boat To %* %*"):format(arg4, fn2(arg2))
 										v43(str8)
@@ -14005,7 +13963,7 @@ local DuboUI = LoadDuboUI()
 
 										if v34 then
 											if humanoid then
-												if humanoid.SeatPart == nil then
+												if HubCore.SeatOf(humanoid) == nil then
 													if NavigationState.boatSitFailures >= 2 then
 														NavigationState.boatSitFailures = 0
 														NavigationState.boatSkippedUntil = os.clock() + 30
@@ -14037,7 +13995,7 @@ local DuboUI = LoadDuboUI()
 
 										if flag20 then
 											if humanoid then
-												if humanoid.SeatPart == nil then
+												if HubCore.SeatOf(humanoid) == nil then
 													if NavigationState.boatSitFailures >= 2 then
 														NavigationState.boatSitFailures = 0
 														NavigationState.boatSkippedUntil = os.clock() + 30
@@ -14069,7 +14027,7 @@ local DuboUI = LoadDuboUI()
 
 										if vehicleSeat == nil then
 											if humanoid then
-												if humanoid.SeatPart == nil then
+												if HubCore.SeatOf(humanoid) == nil then
 													if NavigationState.boatSitFailures >= 2 then
 														NavigationState.boatSitFailures = 0
 														NavigationState.boatSkippedUntil = os.clock() + 30
@@ -14101,7 +14059,7 @@ local DuboUI = LoadDuboUI()
 
 										if (vehicleSeat.Position - arg3.Position).Magnitude < 20 then
 											if humanoid then
-												if humanoid.SeatPart == nil then
+												if HubCore.SeatOf(humanoid) == nil then
 													NavigationState.boatSitFailures = NavigationState.boatSitFailures
 														+ 1
 
@@ -14115,7 +14073,7 @@ local DuboUI = LoadDuboUI()
 												end
 
 												if humanoid then
-													if humanoid.SeatPart == nil then
+													if HubCore.SeatOf(humanoid) == nil then
 														if NavigationState.boatSitFailures >= 2 then
 															NavigationState.boatSitFailures = 0
 															NavigationState.boatSkippedUntil = os.clock() + 30
@@ -14155,7 +14113,7 @@ local DuboUI = LoadDuboUI()
 										end
 
 										if humanoid then
-											if humanoid.SeatPart == nil then
+											if HubCore.SeatOf(humanoid) == nil then
 												if NavigationState.boatSitFailures >= 2 then
 													NavigationState.boatSitFailures = 0
 													NavigationState.boatSkippedUntil = os.clock() + 30
@@ -14235,7 +14193,7 @@ local DuboUI = LoadDuboUI()
 								end
 
 								if flag19 and v35 > NavigationState.boatDistance then
-									flag20 = humanoid ~= nil and humanoid.SeatPart ~= nil
+									flag20 = humanoid ~= nil and HubCore.SeatOf(humanoid) ~= nil
 									v43 = fn82
 									str8 = ("Boat To %* %*"):format(arg4, fn2(arg2))
 									v43(str8)
@@ -14246,13 +14204,13 @@ local DuboUI = LoadDuboUI()
 									})
 
 									if v34 then
-										if humanoid and humanoid.SeatPart ~= nil then
+										if humanoid and HubCore.SeatOf(humanoid) ~= nil then
 											NavigationState.boatSitFailures = 0
 										end
 									else
 										if flag20 then
 											if humanoid then
-												if humanoid.SeatPart == nil then
+												if HubCore.SeatOf(humanoid) == nil then
 													if NavigationState.boatSitFailures >= 2 then
 														NavigationState.boatSitFailures = 0
 														NavigationState.boatSkippedUntil = os.clock() + 30
@@ -14284,7 +14242,7 @@ local DuboUI = LoadDuboUI()
 
 										if vehicleSeat == nil then
 											if humanoid then
-												if humanoid.SeatPart == nil then
+												if HubCore.SeatOf(humanoid) == nil then
 													if NavigationState.boatSitFailures >= 2 then
 														NavigationState.boatSitFailures = 0
 														NavigationState.boatSkippedUntil = os.clock() + 30
@@ -14316,7 +14274,7 @@ local DuboUI = LoadDuboUI()
 
 										if not ((vehicleSeat.Position - arg3.Position).Magnitude < 20) then
 											if humanoid then
-												if humanoid.SeatPart == nil then
+												if HubCore.SeatOf(humanoid) == nil then
 													if NavigationState.boatSitFailures >= 2 then
 														NavigationState.boatSitFailures = 0
 														NavigationState.boatSkippedUntil = os.clock() + 30
@@ -14347,9 +14305,9 @@ local DuboUI = LoadDuboUI()
 										end
 
 										if humanoid then
-											if humanoid.SeatPart ~= nil then
+											if HubCore.SeatOf(humanoid) ~= nil then
 												if humanoid then
-													if humanoid.SeatPart == nil then
+													if HubCore.SeatOf(humanoid) == nil then
 														if NavigationState.boatSitFailures >= 2 then
 															NavigationState.boatSitFailures = 0
 															NavigationState.boatSkippedUntil = os.clock() + 30
@@ -14460,7 +14418,7 @@ local DuboUI = LoadDuboUI()
 								end
 
 								if flag19 and v35 > NavigationState.boatDistance then
-									flag20 = humanoid ~= nil and humanoid.SeatPart ~= nil
+									flag20 = humanoid ~= nil and HubCore.SeatOf(humanoid) ~= nil
 									v43 = fn82
 									str8 = ("Boat To %* %*"):format(arg4, fn2(arg2))
 									v43(str8)
@@ -14472,7 +14430,7 @@ local DuboUI = LoadDuboUI()
 
 									if v34 then
 										if humanoid then
-											if humanoid.SeatPart == nil then
+											if HubCore.SeatOf(humanoid) == nil then
 												if NavigationState.boatSitFailures >= 2 then
 													NavigationState.boatSitFailures = 0
 													NavigationState.boatSkippedUntil = os.clock() + 30
@@ -14504,7 +14462,7 @@ local DuboUI = LoadDuboUI()
 
 									if flag20 then
 										if humanoid then
-											if humanoid.SeatPart == nil then
+											if HubCore.SeatOf(humanoid) == nil then
 												if NavigationState.boatSitFailures >= 2 then
 													NavigationState.boatSitFailures = 0
 													NavigationState.boatSkippedUntil = os.clock() + 30
@@ -14536,7 +14494,7 @@ local DuboUI = LoadDuboUI()
 
 									if vehicleSeat == nil then
 										if humanoid then
-											if humanoid.SeatPart == nil then
+											if HubCore.SeatOf(humanoid) == nil then
 												if NavigationState.boatSitFailures >= 2 then
 													NavigationState.boatSitFailures = 0
 													NavigationState.boatSkippedUntil = os.clock() + 30
@@ -14568,7 +14526,7 @@ local DuboUI = LoadDuboUI()
 
 									if (vehicleSeat.Position - arg3.Position).Magnitude < 20 then
 										if humanoid then
-											if humanoid.SeatPart == nil then
+											if HubCore.SeatOf(humanoid) == nil then
 												NavigationState.boatSitFailures = NavigationState.boatSitFailures + 1
 
 												if NavigationState.boatSitFailures >= 2 then
@@ -14581,7 +14539,7 @@ local DuboUI = LoadDuboUI()
 											end
 
 											if humanoid then
-												if humanoid.SeatPart == nil then
+												if HubCore.SeatOf(humanoid) == nil then
 													if NavigationState.boatSitFailures >= 2 then
 														NavigationState.boatSitFailures = 0
 														NavigationState.boatSkippedUntil = os.clock() + 30
@@ -14621,7 +14579,7 @@ local DuboUI = LoadDuboUI()
 									end
 
 									if humanoid then
-										if humanoid.SeatPart == nil then
+										if HubCore.SeatOf(humanoid) == nil then
 											if NavigationState.boatSitFailures >= 2 then
 												NavigationState.boatSitFailures = 0
 												NavigationState.boatSkippedUntil = os.clock() + 30
@@ -14701,7 +14659,7 @@ local DuboUI = LoadDuboUI()
 							end
 
 							if flag19 and v35 > NavigationState.boatDistance then
-								flag20 = humanoid ~= nil and humanoid.SeatPart ~= nil
+								flag20 = humanoid ~= nil and HubCore.SeatOf(humanoid) ~= nil
 								v43 = fn82
 								str8 = ("Boat To %* %*"):format(arg4, fn2(arg2))
 								v43(str8)
@@ -14713,7 +14671,7 @@ local DuboUI = LoadDuboUI()
 
 								if v34 then
 									if humanoid then
-										if humanoid.SeatPart == nil then
+										if HubCore.SeatOf(humanoid) == nil then
 											if NavigationState.boatSitFailures >= 2 then
 												NavigationState.boatSitFailures = 0
 												NavigationState.boatSkippedUntil = os.clock() + 30
@@ -14745,7 +14703,7 @@ local DuboUI = LoadDuboUI()
 
 								if flag20 then
 									if humanoid then
-										if humanoid.SeatPart == nil then
+										if HubCore.SeatOf(humanoid) == nil then
 											if NavigationState.boatSitFailures >= 2 then
 												NavigationState.boatSitFailures = 0
 												NavigationState.boatSkippedUntil = os.clock() + 30
@@ -14777,7 +14735,7 @@ local DuboUI = LoadDuboUI()
 
 								if vehicleSeat == nil then
 									if humanoid then
-										if humanoid.SeatPart == nil then
+										if HubCore.SeatOf(humanoid) == nil then
 											if NavigationState.boatSitFailures >= 2 then
 												NavigationState.boatSitFailures = 0
 												NavigationState.boatSkippedUntil = os.clock() + 30
@@ -14809,7 +14767,7 @@ local DuboUI = LoadDuboUI()
 
 								if (vehicleSeat.Position - arg3.Position).Magnitude < 20 then
 									if humanoid then
-										if humanoid.SeatPart == nil then
+										if HubCore.SeatOf(humanoid) == nil then
 											NavigationState.boatSitFailures = NavigationState.boatSitFailures + 1
 
 											if NavigationState.boatSitFailures >= 2 then
@@ -14822,7 +14780,7 @@ local DuboUI = LoadDuboUI()
 										end
 
 										if humanoid then
-											if humanoid.SeatPart == nil then
+											if HubCore.SeatOf(humanoid) == nil then
 												if NavigationState.boatSitFailures >= 2 then
 													NavigationState.boatSitFailures = 0
 													NavigationState.boatSkippedUntil = os.clock() + 30
@@ -14862,7 +14820,7 @@ local DuboUI = LoadDuboUI()
 								end
 
 								if humanoid then
-									if humanoid.SeatPart == nil then
+									if HubCore.SeatOf(humanoid) == nil then
 										if NavigationState.boatSitFailures >= 2 then
 											NavigationState.boatSitFailures = 0
 											NavigationState.boatSkippedUntil = os.clock() + 30
@@ -15715,7 +15673,7 @@ local DuboUI = LoadDuboUI()
 							local humanoid = localPlayer.Character
 								and localPlayer.Character:FindFirstChildOfClass("Humanoid")
 
-							if humanoid and humanoid.SeatPart then
+							if humanoid and HubCore.SeatOf(humanoid) then
 								local z = arg3.Position.Z
 								v3(Vector3.new(arg3.Position.X, math.max(arg3.Position.Y, 80), z), { Height = 0 })
 								humanoid.Sit = false
@@ -37356,7 +37314,7 @@ local DuboUI = LoadDuboUI()
 				if v16 then
 					local v17 = v16
 
-					if not v17.SeatPart then
+					if not HubCore.SeatOf(v17) then
 						return
 					end
 
@@ -44897,7 +44855,7 @@ local DuboUI = LoadDuboUI()
 							local v19 = v17
 							local v20 = v18
 
-							if v19.SeatPart then
+							if HubCore.SeatOf(v19) then
 								v19.Sit = false
 							end
 
@@ -45648,7 +45606,7 @@ local DuboUI = LoadDuboUI()
 						local v25 = v22
 						local v26 = v23
 
-						if v21.SeatPart == v26 then
+						if HubCore.SeatOf(v21) == v26 then
 							arg.Log("Fire Harpoon")
 							DUBOHUB.Invoke(
 								"FireHarpoon",
@@ -45669,7 +45627,7 @@ local DuboUI = LoadDuboUI()
 						end
 
 						v25.CFrame = v26.CFrame + Vector3.new(0, 3, 0)
-						pcall(v26.Sit, v26, v27)
+						pcall(function() v26:Sit(v27) end)
 						DUBOHUB.Wait(arg, 0.5)
 						return
 					end
@@ -45688,7 +45646,7 @@ local DuboUI = LoadDuboUI()
 							return
 						end
 
-						if v19.SeatPart then
+						if HubCore.SeatOf(v19) then
 							v19.Sit = false
 						end
 
@@ -45930,7 +45888,7 @@ local DuboUI = LoadDuboUI()
 						local v19 = v17
 						local v20 = v18
 						local v21 = fn9()
-						local seatPart = v19.SeatPart
+						local seatPart = HubCore.SeatOf(v19)
 						local vehicleSeat
 
 						if seatPart then
@@ -46008,7 +45966,7 @@ local DuboUI = LoadDuboUI()
 								vehicleSeat = v21:FindFirstChild("VehicleSeat")
 
 								if not vehicleSeat then
-									vehicleSeat = v21:FindFirstChildWhichIsA("VehicleSeat", true)
+									vehicleSeat = HubCore.FindSeat(v21)
 									if not vehicleSeat then
 										return "Sit on your boat first"
 									end
@@ -46039,7 +45997,7 @@ local DuboUI = LoadDuboUI()
 								return
 							end
 
-							vehicleSeat = v21:FindFirstChildWhichIsA("VehicleSeat", true)
+							vehicleSeat = HubCore.FindSeat(v21)
 
 							if vehicleSeat then
 								if (vehicleSeat.Position - v20.Position).Magnitude > 300 then
@@ -46115,11 +46073,11 @@ local DuboUI = LoadDuboUI()
 								continue
 							end
 
-							if not v16.Occupant then
+							if not HubCore.Occupant(v16) then
 								return v16
 							end
 
-							if v16.Occupant == arg2 then
+							if HubCore.Occupant(v16) == arg2 then
 								return v16
 							end
 							continue
@@ -46148,7 +46106,7 @@ local DuboUI = LoadDuboUI()
 					local v23 = v21
 
 					if v17 then
-						if v22.SeatPart and v22.SeatPart:IsDescendantOf(v17) then
+						if HubCore.SeatOf(v22) and HubCore.SeatOf(v22):IsDescendantOf(v17) then
 							arg.Log("Riding " .. v18.Name)
 							return DUBOHUB.Wait(arg, 1)
 						end
@@ -53034,7 +52992,7 @@ local DuboUI = LoadDuboUI()
 				end,
 				OwnSeat = function()
 					local v = fn9()
-					return v, v and v:FindFirstChildWhichIsA("VehicleSeat", true)
+					return v, v and HubCore.FindSeat(v)
 				end,
 				RoughSea = function(arg)
 					local rainEmitterPart = v4._WorldOrigin:FindFirstChild("RainEmitterPart")
@@ -53414,7 +53372,7 @@ local DuboUI = LoadDuboUI()
 								return
 							end
 
-							if v20.SeatPart then
+							if HubCore.SeatOf(v20) then
 								v20.Sit = false
 								DUBOHUB.Wait(arg, 0.3)
 							end
@@ -57587,7 +57545,7 @@ local DuboUI = LoadDuboUI()
 
 					if v23.Value == Players3.LocalPlayer or tostring(v23.Value) == Players3.LocalPlayer.Name then
 						local str3 = "My " .. v19.Name
-						DUBOHUB.Esp.Add(arg, v19:FindFirstChildWhichIsA("VehicleSeat", true), str3)
+						DUBOHUB.Esp.Add(arg, HubCore.FindSeat(v19), str3)
 					end
 				end
 			end
@@ -61364,7 +61322,7 @@ local DuboUI = LoadDuboUI()
 
 		EventRunner.Seated = function(arg)
 			local v19, v20 = DUBOHUB.GetBody()
-			return v20 ~= nil and v20.SeatPart == arg
+			return v20 ~= nil and HubCore.SeatOf(v20) == arg
 		end
 
 		EventRunner.Sit = function(arg)
@@ -61391,11 +61349,11 @@ local DuboUI = LoadDuboUI()
 					local v29 = v23
 					local v30 = v24
 
-					if v27.SeatPart == arg then
+					if HubCore.SeatOf(v27) == arg then
 						return
 					end
 					v26.CFrame = arg.CFrame * CFrame.new(0, 2, 0)
-					pcall(arg.Sit, arg, v27)
+					pcall(function() arg:Sit(v27) end)
 					task.wait(0.15)
 					local v32 = v28
 					n = v29
