@@ -5032,7 +5032,7 @@ local DuboUI = LoadDuboUI()
 					if (arg2.Position - arg4.Position).Magnitude > 15 then
 						while os.clock() < n2 do
 							if arg3.Health > 0 then
-								fn30(arg2.Position + Vector3.new(0, 3, 0), { Height = 0 })
+								fn30(arg2.Position + Vector3.new(0, 2, 0), { Height = 0 })
 								task.wait(0.1)
 								if (arg2.Position - arg4.Position).Magnitude > 15 then
 									continue
@@ -5071,8 +5071,18 @@ local DuboUI = LoadDuboUI()
 						end
 
 						arg4.AssemblyLinearVelocity = Vector3.zero
-						arg4.CFrame = arg2.CFrame * CFrame.new(0, 2.5, 0)
-						pcall(arg2.Sit, arg2, arg3)
+						-- dat tren ghe 2 stud roi tha cho rot xuong
+						v3(nil)
+						arg4.CFrame = arg2.CFrame * CFrame.new(0, 2, 0)
+						local drop = os.clock() + 1
+						repeat
+							task.wait(0.1)
+						until arg3.SeatPart == arg2 or os.clock() > drop
+						-- rot khong trung thi moi goi Sit
+						if arg3.SeatPart ~= arg2 then
+							arg4.CFrame = arg2.CFrame * CFrame.new(0, 2, 0)
+							pcall(arg2.Sit, arg2, arg3)
+						end
 						local v26 = n6
 						local v27 = n3
 						local v28 = n4
