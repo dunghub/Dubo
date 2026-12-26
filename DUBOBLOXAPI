@@ -5165,10 +5165,19 @@ local DuboUI = LoadDuboUI()
 								and not boat:FindFirstChildWhichIsA("VehicleSeat", true)
 							then
 								local part = boat:FindFirstChild("VehicleSeat")
-		log(("[Boat] Co thuyen %*, cho load ghe (VehicleSeat: %*)"):format(boat.Name, part and part.ClassName or "khong co"))
+								local kids = {}
+								if part then
+									for _, c in part:GetChildren() do
+										table.insert(kids, c.ClassName)
+									end
+								end
+								local info = ("VS=%* con=%*"):format(part and part.ClassName or "nil", table.concat(kids, ","))
+								log("[Boat] " .. info)
 								pcall(player.RequestStreamAroundAsync, player, boat:GetPivot().Position, 3)
-								-- bay lai thuyen de ghe load ra
-								fn30(boat:GetPivot().Position + Vector3.new(0, 15, 0), { Height = 0 })
+								-- bay thang vao cuc ghe
+								local target = part and part:IsA("BasePart") and part.Position + Vector3.new(0, 2, 0)
+									or boat:GetPivot().Position + Vector3.new(0, 8, 0)
+								fn30(target, { Height = 0 })
 								task.wait(0.5)
 								return false
 							end
@@ -6046,10 +6055,10 @@ local DuboUI = LoadDuboUI()
 									if v30 > 2000 then
 										local v = v31
 
-										if (v - v26.Position).Magnitude > 80 then
+										if (v - v26.Position).Magnitude > 12 then
 											local v48 = fn49
 											local str5 = ("Fly To Dealer %*"):format(fn2(v))
-											v48(v + Vector3.new(0, 30, 0), v26, v29, str5)
+											v48(v + Vector3.new(0, 4, 0), v26, v29, str5)
 											return
 										end
 
@@ -10545,12 +10554,12 @@ local DuboUI = LoadDuboUI()
 							v23 = v24
 						end
 
-						if v > 80 then
+						if (v23 - arg3.Position).Magnitude > 12 then
 							local v24 = v23
 							HubCore.LeaveSeat(arg2)
 							local v25 = fn49
 							local str4 = ("Fly To Boat Dealer %*"):format(fn2(v24))
-							v25(v24 + Vector3.new(0, 30, 0), arg3, arg4, str4)
+							v25(v24 + Vector3.new(0, 4, 0), arg3, arg4, str4)
 							return
 						end
 
