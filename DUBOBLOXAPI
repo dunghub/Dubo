@@ -5001,6 +5001,229 @@ local DuboUI = LoadDuboUI()
 					return nil
 				end
 
+				-- tu lai Sea Event: do duong theo o luoi, tinh be rong than thuyen, toc do thuong
+				HubCore.AutoDrive = function(boat, seat, humanoid, target, options, farm)
+					local player = game:GetService("Players").LocalPlayer
+					local RunService = game:GetService("RunService")
+					local input = game:GetService("VirtualInputManager")
+				
+					local _, size = boat:GetBoundingBox()
+					local beam = math.min(size.X, size.Z)
+					local length = math.max(size.X, size.Z)
+					local CELL = 10
+				
+					local params = OverlapParams.new()
+					params.FilterType = Enum.RaycastFilterType.Exclude
+					params.FilterDescendantsInstances = { boat, player.Character, workspace:FindFirstChild("Characters") }
+					params.RespectCanCollide = true
+					params.MaxParts = 1
+				
+					local height = seat.Position.Y - 2
+					local mode, keys = "Move", {}
+					local throttle, steer = 0, 0
+				
+					local function setKey(key, down)
+						if keys[key] ~= down then
+							keys[key] = down
+							pcall(input.SendKeyEvent, input, down, key, false, game)
+						end
+					end
+				
+					RunService:BindToRenderStep("DuboAutoDrive", Enum.RenderPriority.Input.Value + 1, function()
+						if mode == "Move" then
+							player:Move(Vector3.new(steer, 0, -throttle), true)
+						else
+							setKey(Enum.KeyCode.W, throttle > 0)
+							setKey(Enum.KeyCode.S, throttle < 0)
+							setKey(Enum.KeyCode.A, steer < 0)
+							setKey(Enum.KeyCode.D, steer > 0)
+						end
+					end)
+				
+					local function free(point, half)
+						return #workspace:GetPartBoundsInBox(
+							CFrame.new(point.X, height, point.Z),
+							Vector3.new(half * 2, 10, half * 2),
+							params
+						) == 0
+					end
+				
+					-- A*: tim duong vong qua khe, tra ve diem toi duoc gan dich nhat
+					local function plan(goal, half)
+						local origin = seat.Position
+						local function world(x, z)
+							return Vector3.new(origin.X + x * CELL, height, origin.Z + z * CELL)
+						end
+						local function left(x, z)
+							local p = world(x, z)
+							return Vector3.new(goal.X - p.X, 0, goal.Z - p.Z).Magnitude
+						end
+				
+						local start = { x = 0, z = 0, g = 0, h = left(0, 0) }
+						local open, seen, best = { start }, { ["0:0"] = start }, start
+				
+						for step = 1, 1800 do
+							local at, node = nil, nil
+							for i, n in open do
+								if not node or n.g + n.h < node.g + node.h then
+									at, node = i, n
+								end
+							end
+							if not node then
+								break
+							end
+							table.remove(open, at)
+							if node.h < best.h then
+								best = node
+							end
+							if node.h < CELL * 2 then
+								break
+							end
+				
+							for dx = -1, 1 do
+								for dz = -1, 1 do
+									local x, z = node.x + dx, node.z + dz
+									local key = x .. ":" .. z
+									if not (dx == 0 and dz == 0) and not seen[key] and math.abs(x) <= 60 and math.abs(z) <= 60 then
+										-- sat cho dang dau thi cho phep hep hon de roi ben
+										local near = math.abs(x) <= 2 and math.abs(z) <= 2
+										if free(world(x, z), near and CELL / 2 or half) then
+											local nextNode = {
+												x = x,
+												z = z,
+												parent = node,
+												g = node.g + CELL * ((dx ~= 0 and dz ~= 0) and 1.41 or 1),
+												h = left(x, z),
+											}
+											seen[key] = nextNode
+											table.insert(open, nextNode)
+										else
+											seen[key] = true
+										end
+									end
+								end
+							end
+				
+							if step % 150 == 0 then
+								task.wait()
+							end
+						end
+				
+						local path = {}
+						while best do
+							table.insert(path, 1, world(best.x, best.z))
+							best = best.parent
+						end
+						return path
+					end
+				
+					local result = "Timeout"
+					local began = os.clock()
+					local deadline = began + 300
+					local path, planned = {}, 0
+					local lastPosition, lastCheck = seat.Position, os.clock()
+					local escapeUntil, escapeSide = 0, 1
+				
+					log(("[Boat] AutoDrive rong %d dai %d"):format(beam, length))
+				
+					local ok, err = pcall(function()
+						while os.clock() < deadline do
+							if getgenv().__NuBfFarm ~= farm then
+								result = "Farm Off"
+								return
+							elseif humanoid.Health <= 0 or not boat.Parent then
+								result = "Died"
+								return
+							elseif HubCore.SeatOf(humanoid) ~= seat then
+								result = "Unseated"
+								return
+							elseif options.ShouldStop and options.ShouldStop() then
+								result = "Event"
+								return
+							end
+				
+							local goal = target
+							local orbit = options.Orbit
+							if orbit then
+								local offset = seat.Position - orbit.Center
+								local angle = math.atan2(offset.Z, offset.X) + math.rad(40)
+								goal = orbit.Center + Vector3.new(math.cos(angle), 0, math.sin(angle)) * orbit.Radius
+							end
+				
+							local away = Vector3.new(goal.X - seat.Position.X, 0, goal.Z - seat.Position.Z)
+							if not orbit and away.Magnitude <= 200 then
+								result = "Arrived"
+								return
+							end
+				
+							if os.clock() - planned > 1.5 then
+								-- thu khoang ho rong truoc, khong co duong moi lach sat
+								path = plan(goal, beam / 2 + 6)
+								if #path < 4 then
+									path = plan(goal, beam / 2 + 1)
+								end
+								planned = os.clock()
+							end
+				
+							-- bo cac diem da qua, lay diem phia truoc
+							local nearest, distance = 1, math.huge
+							for i, point in path do
+								local d = Vector3.new(point.X - seat.Position.X, 0, point.Z - seat.Position.Z).Magnitude
+								if d < distance then
+									nearest, distance = i, d
+								end
+							end
+							local aim = path[math.min(#path, nearest + 3)] or goal
+				
+							local look = seat.CFrame.LookVector
+							local forward = Vector3.new(look.X, 0, look.Z).Unit
+							local want = Vector3.new(aim.X - seat.Position.X, 0, aim.Z - seat.Position.Z)
+							want = want.Magnitude > 0.1 and want.Unit or forward
+							local cross = forward:Cross(want).Y
+							local dot = forward:Dot(want)
+							local turn = (dot < 0.98) and (cross > 0 and -1 or 1) or 0
+							local bowBlocked = not free(seat.Position + forward * (length / 2 + 6), beam / 2)
+				
+							if os.clock() - lastCheck > 2.5 then
+								local moved = (seat.Position - lastPosition).Magnitude
+								if moved < 6 then
+									if mode == "Move" and os.clock() - began < 6 then
+										mode = "Keys"
+										player:Move(Vector3.zero, true)
+									else
+										escapeUntil = os.clock() + 1.5
+										escapeSide = -escapeSide
+									end
+								end
+								lastPosition, lastCheck = seat.Position, os.clock()
+							end
+				
+							if os.clock() < escapeUntil then
+								throttle, steer = -1, escapeSide
+							elseif bowBlocked or dot < 0.3 then
+								-- nhich tien lui de xoay than qua khuc cua
+								local backing = (os.clock() % 2.4) < 1.2 or bowBlocked
+								throttle = backing and -1 or 1
+								steer = backing and -turn or turn
+							else
+								throttle, steer = 1, turn
+							end
+				
+							task.wait(0.1)
+						end
+					end)
+				
+					RunService:UnbindFromRenderStep("DuboAutoDrive")
+					player:Move(Vector3.zero, true)
+					for _, key in { Enum.KeyCode.W, Enum.KeyCode.A, Enum.KeyCode.S, Enum.KeyCode.D } do
+						if keys[key] then
+							setKey(key, false)
+						end
+					end
+					log(ok and ("[Boat] AutoDrive " .. result) or ("[Boat] AutoDrive loi " .. tostring(err)))
+					return result
+				end
+
 				fn9 = function()
 					local localPlayer = game:GetService("Players").LocalPlayer
 					local fallback, badBoat = nil, nil
@@ -5081,7 +5304,7 @@ local DuboUI = LoadDuboUI()
 					if (arg2.Position - arg4.Position).Magnitude > 15 then
 						while os.clock() < n2 do
 							if arg3.Health > 0 then
-								fn30(arg2.Position + Vector3.new(0, 2, 0), { Height = 0 })
+								fn30(arg2.Position + Vector3.new(0, 3, 0), { Height = 0 })
 								task.wait(0.1)
 								if (arg2.Position - arg4.Position).Magnitude > 15 then
 									continue
@@ -5120,18 +5343,8 @@ local DuboUI = LoadDuboUI()
 						end
 
 						arg4.AssemblyLinearVelocity = Vector3.zero
-						-- dat tren ghe 15 stud roi tha cho rot xuong
-						v3(nil)
-						arg4.CFrame = arg2.CFrame * CFrame.new(0, 15, 0)
-						local drop = os.clock() + 2
-						repeat
-							task.wait(0.1)
-						until HubCore.SeatOf(arg3) == arg2 or os.clock() > drop
-						-- rot khong trung thi moi goi Sit
-						if HubCore.SeatOf(arg3) ~= arg2 then
-							arg4.CFrame = arg2.CFrame * CFrame.new(0, 15, 0)
-							pcall(function() arg2:Sit(arg3) end)
-						end
+						arg4.CFrame = arg2.CFrame * CFrame.new(0, 2.5, 0)
+						pcall(function() arg2:Sit(arg3) end)
 						local v26 = n6
 						local v27 = n3
 						local v28 = n4
@@ -6192,6 +6405,11 @@ local DuboUI = LoadDuboUI()
 										return
 									end
 
+									if tbl27.StaysSeated then
+										HubCore.AutoDrive(vehicleSeat.Parent, vehicleSeat, v25, v23, tbl27, v24)
+										return
+									end
+
 									bodyVelocity = vehicleSeat:FindFirstChildOfClass("BodyVelocity")
 									bodyPosition = vehicleSeat:FindFirstChildOfClass("BodyPosition")
 									maxForce = bodyVelocity and bodyVelocity.MaxForce
@@ -7115,9 +7333,10 @@ local DuboUI = LoadDuboUI()
 							local v28 = v27
 
 							if fn10(v28, arg2.Position) > 2000 and arg2.Position.Y < 2500 then
-								local str4 = ("Boat To %* %*"):format(v24.Name, fn2(v28))
+								local str4 = ("Fly To %* %*"):format(v24.Name, fn2(v28))
 								arg4(str4)
-								fn33(v28, arg3)
+								v3(v28, { Height = 0, Speed = 200 })
+								task.wait(0.5)
 								return true
 							end
 
@@ -7419,11 +7638,12 @@ local DuboUI = LoadDuboUI()
 
 						if arg.Y < -500 and arg2.Position.Y > -500 then
 							if fn10(Vector3.new(-16269.4, 24, 1371.7), arg2.Position) > 2000 then
-								local str4 = ("Boat To Submarine Worker %*"):format(
+								local str4 = ("Fly To Submarine Worker %*"):format(
 									fn2(Vector3.new(-16269.4, 24, 1371.7))
 								)
 								arg4(str4)
-								fn33(Vector3.new(-16269.4, 24, 1371.7), arg3)
+								v3(Vector3.new(-16269.4, 24, 1371.7), { Height = 0, Speed = 200 })
+								task.wait(0.5)
 								return true
 							end
 
@@ -7452,9 +7672,10 @@ local DuboUI = LoadDuboUI()
 						end
 
 						if fn10(arg, arg2.Position) > 2000 and arg2.Position.Y < 2500 and arg.Y < 2500 then
-							local str4 = ("Boat To %* %*"):format(arg5, fn2(arg))
+							local str4 = ("Fly To %* %*"):format(arg5, fn2(arg))
 							arg4(str4)
-							fn33(arg, arg3)
+							v3(arg, { Height = 0, Speed = 200 })
+							task.wait(0.5)
 							return true
 						end
 
