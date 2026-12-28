@@ -32506,32 +32506,26 @@ local DuboUI = LoadDuboUI()
 						end
 
 						-- Quai su kien con song trong 500 stud, uu tien con gan nhat.
+						-- Dung dung ham nhan dien enemy goc cua hub (fn5), khong tu quet Humanoid toan workspace.
+						-- Chi quet cac Model truc tiep trong v4.Enemies; mob vua spawn se duoc thay o lan lap tiep theo.
 						local function findMob()
 							local _, _, root = body()
 							if not root then return nil end
-							watch()
-							local enemies = workspace:FindFirstChild("Enemies")
-							-- Bo sung truc tiep Humanoid trong Enemies moi lan quet, ke ca vua spawn.
-							if enemies then
-								for _, model in enemies:GetChildren() do
-									if model:IsA("Model") then
-										local found = model:FindFirstChildOfClass("Humanoid") or model:FindFirstChildWhichIsA("Humanoid", true)
-										if found then living[found] = true end
+
+							local enemies = v4 and v4.Enemies
+							if not enemies then return nil end
+
+							local best, bestDistance = nil, 500
+							for _, mob in ipairs(enemies:GetChildren()) do
+								if mob:IsA("Model") and isEvent(mob.Name) then
+									-- fn5 la ham goc: xac nhan Model co Humanoid, HumanoidRootPart va con song.
+									local valid, humanoid, mobRoot = fn5(mob)
+									if valid and humanoid and mobRoot then
+										local distance = (mobRoot.Position - root.Position).Magnitude
+										if distance <= bestDistance then
+											best, bestDistance = mob, distance
+										end
 									end
-								end
-							end
-							local best, distance = nil, 500
-							for humanoid in living do
-								if not humanoid:IsDescendantOf(workspace) then
-									living[humanoid] = nil
-									continue
-								end
-								local mob = getMobModel(humanoid)
-								if mob and humanoid.Health > 0
-									and (isEvent(mob.Name) or isEvent(humanoid.DisplayName) or isEvent(humanoid.Name)) then
-									local part = mob:FindFirstChild("HumanoidRootPart") or mob.PrimaryPart or mob:FindFirstChildWhichIsA("BasePart", true)
-									local d = part and (part.Position - root.Position).Magnitude
-									if d and d <= distance then best, distance = mob, d end
 								end
 							end
 							return best
