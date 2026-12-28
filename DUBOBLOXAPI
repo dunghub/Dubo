@@ -32423,10 +32423,18 @@ local DuboUI = LoadDuboUI()
 						local names = { "Boxed Snowman", "Present Goon", "Runaway Elf", "Present Thief", "Evil Elf" }
 						local skip = setmetatable({}, { __mode = "k" })
 						
-						-- chi nhan dung 5 ten, bo phan [Lv. ...] phia sau
+						-- Nhan dien ten quai event: bo cap level va khoang trang thua
 						local function isEvent(name)
-							local clean = name:gsub("%s*%[.-%]", ""):gsub("%s+$", "")
-							return table.find(names, clean) ~= nil
+							if type(name) ~= "string" then
+								return false
+							end
+							local clean = name:gsub("%s*%[.-%]", ""):gsub("^%s+", ""):gsub("%s+$", "")
+							for _, eventName in ipairs(names) do
+								if clean == eventName then
+									return true
+								end
+							end
+							return false
 						end
 
 						local function body()
@@ -32455,34 +32463,41 @@ local DuboUI = LoadDuboUI()
 							end
 						end
 						
-						-- quai su kien con song trong 200 stud, lay con gan nhat
+						-- quai su kien con song trong 1200 stud, lay con gan nhat
 						local function findMob()
 							local _, _, root = body()
 							if not root then
 								return nil
 							end
 							watch()
-							local best, distance = nil, 200
-							-- quet them thu muc quai moi lan cho chac
-	local enemies = workspace:FindFirstChild("Enemies")
-	for _, model in enemies and enemies:GetChildren() or {} do
-		local found = model:FindFirstChildOfClass("Humanoid")
-		if found then
-			living[found] = true
-		end
-	end
-	for humanoid in living do
-		if not humanoid:IsDescendantOf(game) then
-			living[humanoid] = nil
-			continue
-		end
+							local best, distance = nil, 1200
+							-- Quet danh sach Humanoid dang song, ke ca quai moi spawn sau khi mo hop
+							local enemies = workspace:FindFirstChild("Enemies")
+							for _, model in enemies and enemies:GetChildren() or {} do
+								local found = model:FindFirstChildOfClass("Humanoid")
+								if found then
+									living[found] = true
+								end
+							end
+							for humanoid in living do
+								if not humanoid:IsDescendantOf(workspace) then
+									living[humanoid] = nil
+									continue
+								end
+								if humanoid.Health <= 0 then
+									continue
+								end
+								-- Humanoid co the nam trong model con; tim model chua HumanoidRootPart
 								local mob = humanoid.Parent
-								if mob and humanoid.Health > 0 and humanoid:IsDescendantOf(workspace)
-									and (isEvent(mob.Name) or isEvent(humanoid.DisplayName))
+								while mob and mob ~= workspace and not mob:FindFirstChild("HumanoidRootPart") do
+									mob = mob.Parent
+								end
+								if mob and mob:IsA("Model")
+									and (isEvent(mob.Name) or isEvent(humanoid.DisplayName) or isEvent(humanoid.Name))
 								then
 									local part = mob:FindFirstChild("HumanoidRootPart")
 									local d = part and (part.Position - root.Position).Magnitude
-									if d and d <= distance then
+									if d and d < distance then
 										best, distance = mob, d
 									end
 								end
@@ -32715,21 +32730,31 @@ local DuboUI = LoadDuboUI()
 											task.wait(1)
 										else
 											local started = nil
-											while DUBOHUB.IsActive(arg) and box.Parent and part.Parent and not findMob() do
-												local _, humanoid, root = body()
-												if not (root and humanoid.Health > 0) then
+											while DUBOHUB.IsActive(arg) and box.Parent and part.Parent do
+												-- Kiem tra quai truoc moi thao tac voi hop; neu co thi danh ngay
+												local appeared = findMob()
+												if appeared then
+													release()
+													kill(arg, appeared)
 													break
 												end
-												-- dung duoi dat sat hop
+												local _, humanoid, root = body()
+												if not (root and humanoid and humanoid.Health > 0) then
+													break
+												end
 												local spot, center = standSpot(box, root.Position)
 												if (root.Position - spot).Magnitude > 3 then
-													-- dang bay ma co quai thi quay sang danh quai
 													fly(arg, spot, 1.5, findMob)
+													local appearedAfterFlight = findMob()
+													if appearedAfterFlight then
+														release()
+														kill(arg, appearedAfterFlight)
+														break
+													end
 												else
 													started = started or os.clock()
 													hold(root)
 													punch(center)
-													-- dap 20 giay khong vo thi bo qua 1 phut
 													if os.clock() - started > 20 then
 														skip[box] = os.clock() + 60
 														break
