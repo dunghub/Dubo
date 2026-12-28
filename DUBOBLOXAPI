@@ -32434,23 +32434,44 @@ local DuboUI = LoadDuboUI()
 							return c, c and c:FindFirstChildOfClass("Humanoid"), c and c:FindFirstChild("HumanoidRootPart")
 						end
 
+						-- theo doi moi Humanoid trong map (chi quet 1 lan, con moi spawn tu them vao)
+						local living = setmetatable({}, { __mode = "k" })
+						local watching = false
+						
+						local function watch()
+							if watching then
+								return
+							end
+							watching = true
+							workspace.DescendantAdded:Connect(function(obj)
+								if obj:IsA("Humanoid") then
+									living[obj] = true
+								end
+							end)
+							for _, obj in workspace:GetDescendants() do
+								if obj:IsA("Humanoid") then
+									living[obj] = true
+								end
+							end
+						end
+						
+						-- quai su kien con song trong 200 stud, lay con gan nhat
 						local function findMob()
 							local _, _, root = body()
-							local best, distance = nil, math.huge
 							if not root then
 								return nil
 							end
-							for _, folder in { workspace:FindFirstChild("Enemies"), game:GetService("ReplicatedStorage") } do
-								for _, mob in folder and folder:GetChildren() or {} do
-									if isEvent(mob.Name) then
-										local humanoid = mob:FindFirstChildOfClass("Humanoid")
-										local part = mob:FindFirstChild("HumanoidRootPart")
-										if humanoid and part and humanoid.Health > 0 then
-											local d = (part.Position - root.Position).Magnitude
-											if d < distance then
-												best, distance = mob, d
-											end
-										end
+							watch()
+							local best, distance = nil, 200
+							for humanoid in living do
+								local mob = humanoid.Parent
+								if mob and humanoid.Health > 0 and humanoid:IsDescendantOf(workspace)
+									and (isEvent(mob.Name) or isEvent(humanoid.DisplayName))
+								then
+									local part = mob:FindFirstChild("HumanoidRootPart")
+									local d = part and (part.Position - root.Position).Magnitude
+									if d and d <= distance then
+										best, distance = mob, d
 									end
 								end
 							end
