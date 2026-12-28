@@ -32435,7 +32435,7 @@ local DuboUI = LoadDuboUI()
 						end
 
 						-- theo doi moi Humanoid trong map (chi quet 1 lan, con moi spawn tu them vao)
-						local living = setmetatable({}, { __mode = "k" })
+						local living = {} -- bang thuong: bang yeu se tu mat muc theo thoi gian
 						local watching = false
 						
 						local function watch()
@@ -32463,7 +32463,19 @@ local DuboUI = LoadDuboUI()
 							end
 							watch()
 							local best, distance = nil, 200
-							for humanoid in living do
+							-- quet them thu muc quai moi lan cho chac
+	local enemies = workspace:FindFirstChild("Enemies")
+	for _, model in enemies and enemies:GetChildren() or {} do
+		local found = model:FindFirstChildOfClass("Humanoid")
+		if found then
+			living[found] = true
+		end
+	end
+	for humanoid in living do
+		if not humanoid:IsDescendantOf(game) then
+			living[humanoid] = nil
+			continue
+		end
 								local mob = humanoid.Parent
 								if mob and humanoid.Health > 0 and humanoid:IsDescendantOf(workspace)
 									and (isEvent(mob.Name) or isEvent(humanoid.DisplayName))
@@ -32640,6 +32652,52 @@ local DuboUI = LoadDuboUI()
 							end
 						end
 
+						-- vong danh rieng: cam vo, treo sat dau quai, danh nhanh + danh thuong
+						local function kill(arg, mob)
+							local target = mob:FindFirstChildOfClass("Humanoid")
+							local began, reported = os.clock(), 0
+							while DUBOHUB.IsActive(arg) and target and target.Health > 0 and mob.Parent and os.clock() - began < 60 do
+								local part = mob:FindFirstChild("HumanoidRootPart")
+								local character, humanoid, root = body()
+								if not (part and root and humanoid.Health > 0) then
+									break
+								end
+								if (part.Position - root.Position).Magnitude > 60 then
+									release()
+									if not fly(arg, part.Position + Vector3.new(0, 10, 0), 8) then
+										break
+									end
+								end
+						
+								local tool = character:FindFirstChildOfClass("Tool")
+								if not (tool and tool.ToolTip == "Melee") then
+									for _, item in player.Backpack:GetChildren() do
+										if item:IsA("Tool") and item.ToolTip == "Melee" then
+											humanoid:EquipTool(item)
+											tool = item
+											break
+										end
+									end
+								end
+						
+								root.CFrame = CFrame.new(part.Position + Vector3.new(0, 10, 0))
+								hold(root)
+						
+								local ok, result = pcall(function()
+									return fn18(DUBOHUB.GetCombat(), mob)
+								end)
+								if tool then
+									tool:Activate()
+								end
+								if os.clock() - reported > 2 then
+									reported = os.clock()
+									arg.Log(ok and ("[Candy] Danh %s %d"):format(mob.Name, target.Health) or ("[Candy] Loi " .. tostring(result)))
+								end
+								task.wait(ok and tonumber(result) or 0.15)
+							end
+							release()
+						end
+
 						DUBOHUB.AddAuto(ui.Event:AddSection({ Name = "Candy", Desc = "Christmas gift boxes", Icon = "zap" }), {
 							Name = "Auto Farm Candy",
 							Vietnamese = "Tự Động Cày Kẹo",
@@ -32649,13 +32707,7 @@ local DuboUI = LoadDuboUI()
 								while DUBOHUB.IsActive(arg) do
 									local mob = findMob()
 									if mob then
-										arg.Log("[Candy] Danh " .. mob.Name)
-										local part = mob:FindFirstChild("HumanoidRootPart")
-										-- bay len dau quai truoc roi moi danh nhanh
-										if part and fly(arg, part.Position + Vector3.new(0, 20, 0), 40) then
-											release()
-											DUBOHUB.Attack(arg, mob)
-										end
+										kill(arg, mob)
 									else
 										local box, part = findBox()
 										if not box then
