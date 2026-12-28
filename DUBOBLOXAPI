@@ -32414,8 +32414,140 @@ local DuboUI = LoadDuboUI()
 						end,
 					})
 
-					-- Event tab is intentionally left empty because the Halloween event has ended.
 					ui.Event = Window:AddTab({ Name = "Event", Desc = "Seasonal farm", Icon = "zap" })
+
+					-- Auto Farm Candy: quai su kien danh nhanh truoc, het quai moi dap hop qua gan nhat
+					do
+						local Players = game:GetService("Players")
+						local player = Players.LocalPlayer
+						local names = { "Boxed Snowman", "Present Goon", "Runaway Elf", "Present Thief", "Evil Elf" }
+						local skip = setmetatable({}, { __mode = "k" })
+
+						local function body()
+							local c = player.Character
+							return c, c and c:FindFirstChildOfClass("Humanoid"), c and c:FindFirstChild("HumanoidRootPart")
+						end
+
+						local function findMob()
+							local _, _, root = body()
+							local enemies = workspace:FindFirstChild("Enemies")
+							local best, distance = nil, math.huge
+							for _, mob in root and enemies and enemies:GetChildren() or {} do
+								local humanoid = mob:FindFirstChildOfClass("Humanoid")
+								local part = mob:FindFirstChild("HumanoidRootPart")
+								if humanoid and part and humanoid.Health > 0 then
+									for _, name in names do
+										local d = (part.Position - root.Position).Magnitude
+										if mob.Name:find(name, 1, true) and d < distance then
+											best, distance = mob, d
+										end
+									end
+								end
+							end
+							return best
+						end
+
+						local function boxPart(box)
+							local gift = box:FindFirstChild("GiftBox") or box
+							if gift:IsA("BasePart") then
+								return gift
+							end
+							return gift:FindFirstChildWhichIsA("BasePart", true)
+						end
+
+						local function findBox()
+							local _, _, root = body()
+							local folder = workspace:FindFirstChild("ChristmasGiftBoxes")
+							local best, bestPart, distance = nil, nil, math.huge
+							for _, box in root and folder and folder:GetChildren() or {} do
+								local part = boxPart(box)
+								if part and os.clock() > (skip[box] or 0) then
+									local d = (part.Position - root.Position).Magnitude
+									if d < distance then
+										best, bestPart, distance = box, part, d
+									end
+								end
+							end
+							return best, bestPart
+						end
+
+						-- cam vo (Melee) roi bam man hinh vao hop
+						local function punch(part)
+							local character, humanoid, root = body()
+							if not root then
+								return
+							end
+
+							local melee = character:FindFirstChildOfClass("Tool")
+							if not (melee and melee.ToolTip == "Melee") then
+								for _, tool in player.Backpack:GetChildren() do
+									if tool:IsA("Tool") and tool.ToolTip == "Melee" then
+										humanoid:EquipTool(tool)
+										task.wait(0.15)
+										melee = tool
+										break
+									end
+								end
+							end
+
+							root.CFrame = CFrame.lookAt(root.Position, Vector3.new(part.Position.X, root.Position.Y, part.Position.Z))
+							root.AssemblyLinearVelocity = Vector3.zero
+
+							local camera = workspace.CurrentCamera
+							camera.CFrame = CFrame.lookAt(camera.CFrame.Position, part.Position)
+							local point = camera:WorldToViewportPoint(part.Position)
+							local input = game:GetService("VirtualInputManager")
+							pcall(input.SendMouseButtonEvent, input, point.X, point.Y, 0, true, game, 0)
+							task.wait(0.05)
+							pcall(input.SendMouseButtonEvent, input, point.X, point.Y, 0, false, game, 0)
+							if melee then
+								melee:Activate()
+							end
+						end
+
+						DUBOHUB.AddAuto(ui.Event:AddSection({ Name = "Candy", Desc = "Christmas gift boxes", Icon = "zap" }), {
+							Name = "Auto Farm Candy",
+							Vietnamese = "Tự Động Cày Kẹo",
+							Desc = "Breaks gift boxes and kills the event mobs",
+							Flag = "ZAutoCandy",
+							Run = function(arg)
+								while DUBOHUB.IsActive(arg) do
+									local mob = findMob()
+									if mob then
+										arg.Log("[Candy] Danh " .. mob.Name)
+										DUBOHUB.Attack(arg, mob)
+									else
+										local box, part = findBox()
+										if not box then
+											arg.Log("[Candy] Khong thay hop qua")
+											task.wait(1)
+										else
+											local started = nil
+											while DUBOHUB.IsActive(arg) and box.Parent and part.Parent and not findMob() do
+												local _, humanoid, root = body()
+												if not (root and humanoid.Health > 0) then
+													break
+												end
+												if (root.Position - part.Position).Magnitude > 8 then
+													DUBOHUB.MoveTo(arg, part.Position + Vector3.new(0, 3, 0), "Gift Box", 6)
+												else
+													started = started or os.clock()
+													punch(part)
+													-- dap 20 giay khong vo thi bo qua 1 phut
+													if os.clock() - started > 20 then
+														skip[box] = os.clock() + 60
+														break
+													end
+												end
+												task.wait(0.15)
+											end
+										end
+									end
+									task.wait(0.1)
+								end
+							end,
+						})
+					end
 
 					ui.Sea = Window:AddTab({ Name = "Sea", Desc = "Sea event hunt", Icon = "globe" })
 					ui.SeaHunt = ui.Sea:AddSubTab("Hunt")
