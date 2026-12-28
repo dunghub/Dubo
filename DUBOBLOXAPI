@@ -32631,13 +32631,13 @@ local DuboUI = LoadDuboUI()
 												if not (root and humanoid.Health > 0) then
 													break
 												end
-												-- dung ben canh hop 5 stud
+												-- dung sat hop, chan cham dat de vo trung
 												local side = Vector3.new(root.Position.X - part.Position.X, 0, root.Position.Z - part.Position.Z)
 												side = side.Magnitude > 0.1 and side.Unit or Vector3.xAxis
-												local spot = part.Position + side * (math.max(part.Size.X, part.Size.Z) / 2 + 3) + Vector3.new(0, 2, 0)
-												if (root.Position - spot).Magnitude > 7 then
+												local spot = part.Position + side * (math.max(part.Size.X, part.Size.Z) / 2 + 1.5) + Vector3.new(0, 3 - part.Size.Y / 2, 0)
+												if (root.Position - spot).Magnitude > 3 then
 													-- dang bay ma co quai thi quay sang danh quai
-													fly(arg, spot, 4, findMob)
+													fly(arg, spot, 1.5, findMob)
 												else
 													started = started or os.clock()
 													hold(root)
