@@ -32422,6 +32422,12 @@ local DuboUI = LoadDuboUI()
 						local player = Players.LocalPlayer
 						local names = { "Boxed Snowman", "Present Goon", "Runaway Elf", "Present Thief", "Evil Elf" }
 						local skip = setmetatable({}, { __mode = "k" })
+						
+						-- chi nhan dung 5 ten, bo phan [Lv. ...] phia sau
+						local function isEvent(name)
+							local clean = name:gsub("%s*%[.-%]", ""):gsub("%s+$", "")
+							return table.find(names, clean) ~= nil
+						end
 
 						local function body()
 							local c = player.Character
@@ -32430,21 +32436,92 @@ local DuboUI = LoadDuboUI()
 
 						local function findMob()
 							local _, _, root = body()
-							local enemies = workspace:FindFirstChild("Enemies")
 							local best, distance = nil, math.huge
-							for _, mob in root and enemies and enemies:GetChildren() or {} do
-								local humanoid = mob:FindFirstChildOfClass("Humanoid")
-								local part = mob:FindFirstChild("HumanoidRootPart")
-								if humanoid and part and humanoid.Health > 0 then
-									for _, name in names do
-										local d = (part.Position - root.Position).Magnitude
-										if mob.Name:find(name, 1, true) and d < distance then
-											best, distance = mob, d
+							if not root then
+								return nil
+							end
+							for _, folder in { workspace:FindFirstChild("Enemies"), game:GetService("ReplicatedStorage") } do
+								for _, mob in folder and folder:GetChildren() or {} do
+									if isEvent(mob.Name) then
+										local humanoid = mob:FindFirstChildOfClass("Humanoid")
+										local part = mob:FindFirstChild("HumanoidRootPart")
+										if humanoid and part and humanoid.Health > 0 then
+											local d = (part.Position - root.Position).Magnitude
+											if d < distance then
+												best, distance = mob, d
+											end
 										end
 									end
 								end
 							end
 							return best
+						end
+
+						-- giu nguoi dung yen, khong rot
+						local function hold(root)
+							local force = root:FindFirstChild("DuboCandyHold")
+							if not force then
+								force = Instance.new("BodyVelocity")
+								force.Name = "DuboCandyHold"
+								force.MaxForce = Vector3.new(1, 1, 1) * 1e9
+								force.Velocity = Vector3.zero
+								force.Parent = root
+							end
+							root.AssemblyLinearVelocity = Vector3.zero
+							root.AssemblyAngularVelocity = Vector3.zero
+						end
+						
+						local function release()
+							local _, _, root = body()
+							local force = root and root:FindFirstChild("DuboCandyHold")
+							if force then
+								force:Destroy()
+							end
+						end
+						
+						-- bay thang: len cao, di ngang, roi ha xuong; khong di cong, khong reset
+						local function fly(arg, goal, range, stop)
+							local RunService = game:GetService("RunService")
+							local solid, result = {}, false
+							while DUBOHUB.IsActive(arg) do
+								local character, humanoid, root = body()
+								if not (root and humanoid.Health > 0) or (stop and stop()) then
+									break
+								end
+								if (goal - root.Position).Magnitude <= range then
+									result = true
+									break
+								end
+								for _, p in character:GetDescendants() do
+									if p:IsA("BasePart") and p.CanCollide then
+										solid[p] = true
+										p.CanCollide = false
+									end
+								end
+								hold(root)
+						
+								local flat = Vector3.new(goal.X - root.Position.X, 0, goal.Z - root.Position.Z)
+								local aim = goal
+								if flat.Magnitude > 20 then
+									aim = Vector3.new(goal.X, math.max(goal.Y + 40, root.Position.Y), goal.Z)
+									if root.Position.Y < goal.Y + 35 then
+										aim = Vector3.new(root.Position.X, goal.Y + 40, root.Position.Z)
+									end
+								end
+						
+								-- chan buoc nhay lon khi may bi khung
+								local dt = math.min(RunService.Heartbeat:Wait(), 1 / 30)
+								local offset = aim - root.Position
+								if offset.Magnitude > 0.1 then
+									root.CFrame = root.CFrame + offset.Unit * math.min(offset.Magnitude, 200 * dt)
+								end
+							end
+							for p in solid do
+								if p.Parent then
+									p.CanCollide = true
+								end
+							end
+							return result
 						end
 
 						local function boxPart(box)
@@ -32515,7 +32592,12 @@ local DuboUI = LoadDuboUI()
 									local mob = findMob()
 									if mob then
 										arg.Log("[Candy] Danh " .. mob.Name)
-										DUBOHUB.Attack(arg, mob)
+										local part = mob:FindFirstChild("HumanoidRootPart")
+										-- bay len dau quai truoc roi moi danh nhanh
+										if part and fly(arg, part.Position + Vector3.new(0, 20, 0), 40) then
+											release()
+											DUBOHUB.Attack(arg, mob)
+										end
 									else
 										local box, part = findBox()
 										if not box then
@@ -32528,10 +32610,16 @@ local DuboUI = LoadDuboUI()
 												if not (root and humanoid.Health > 0) then
 													break
 												end
-												if (root.Position - part.Position).Magnitude > 8 then
-													DUBOHUB.MoveTo(arg, part.Position + Vector3.new(0, 3, 0), "Gift Box", 6)
+												-- dung ben canh hop 5 stud
+												local side = Vector3.new(root.Position.X - part.Position.X, 0, root.Position.Z - part.Position.Z)
+												side = side.Magnitude > 0.1 and side.Unit or Vector3.xAxis
+												local spot = part.Position + side * (math.max(part.Size.X, part.Size.Z) / 2 + 3) + Vector3.new(0, 2, 0)
+												if (root.Position - spot).Magnitude > 7 then
+													-- dang bay ma co quai thi quay sang danh quai
+													fly(arg, spot, 4, findMob)
 												else
 													started = started or os.clock()
+													hold(root)
 													punch(part)
 													-- dap 20 giay khong vo thi bo qua 1 phut
 													if os.clock() - started > 20 then
@@ -32545,6 +32633,7 @@ local DuboUI = LoadDuboUI()
 									end
 									task.wait(0.1)
 								end
+								release()
 							end,
 						})
 					end
