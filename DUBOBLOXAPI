@@ -32437,9 +32437,13 @@ local DuboUI = LoadDuboUI()
 							eventWords[#eventWords + 1] = nameWords(eventName)
 						end
 						local function similarWord(actual, expected)
-							if actual == expected or actual:sub(1, #expected) == expected then return true end
-							-- Chap nhan sai lech mot ky tu voi tu dai, tranh bat nham ten khac.
-							if math.abs(#actual - #expected) > 1 or #expected < 5 then return false end
+							if actual == expected then return true end
+							-- Chap nhan ten bi rut gon/chen them hau to, nhung khong bat tu qua ngan.
+							if math.min(#actual, #expected) >= 4 then
+								if actual:sub(1, #expected) == expected or expected:sub(1, #actual) == actual then return true end
+							end
+							-- Chap nhan sai lech toi da mot ky tu voi tu dai.
+							if math.abs(#actual - #expected) > 1 or math.min(#actual, #expected) < 5 then return false end
 							local i, j, edits = 1, 1, 0
 							while i <= #actual and j <= #expected do
 								if actual:sub(i, i) == expected:sub(j, j) then
@@ -32478,57 +32482,56 @@ local DuboUI = LoadDuboUI()
 							return c, c and c:FindFirstChildOfClass("Humanoid"), c and c:FindFirstChild("HumanoidRootPart")
 						end
 
-						-- theo doi moi Humanoid trong map (chi quet 1 lan, con moi spawn tu them vao)
-						local living = {} -- bang thuong: bang yeu se tu mat muc theo thoi gian
+						-- Theo doi Humanoid moi va quet truc tiep Enemies de khong bo sot quai vua spawn.
+						local living = setmetatable({}, { __mode = "k" })
 						local watching = false
-						
 						local function watch()
-							if watching then
-								return
-							end
+							if watching then return end
 							watching = true
 							workspace.DescendantAdded:Connect(function(obj)
-								if obj:IsA("Humanoid") then
-									living[obj] = true
-								end
+								if obj:IsA("Humanoid") then living[obj] = true end
 							end)
 							for _, obj in workspace:GetDescendants() do
-								if obj:IsA("Humanoid") then
-									living[obj] = true
-								end
+								if obj:IsA("Humanoid") then living[obj] = true end
 							end
 						end
-						
-						-- Quai su kien con song trong 500 stud, lay con gan nhat
+
+						local function getMobModel(humanoid)
+							local node = humanoid and humanoid.Parent
+							while node and node ~= workspace do
+								if node:IsA("Model") then return node end
+								node = node.Parent
+							end
+							return nil
+						end
+
+						-- Quai su kien con song trong 500 stud, uu tien con gan nhat.
 						local function findMob()
 							local _, _, root = body()
-							if not root then
-								return nil
-							end
+							if not root then return nil end
 							watch()
-							local best, distance = nil, 500
-							-- quet them thu muc quai moi lan cho chac
-	local enemies = workspace:FindFirstChild("Enemies")
-	for _, model in enemies and enemies:GetChildren() or {} do
-		local found = model:FindFirstChildOfClass("Humanoid")
-		if found then
-			living[found] = true
-		end
-	end
-	for humanoid in living do
-		if not humanoid:IsDescendantOf(game) then
-			living[humanoid] = nil
-			continue
-		end
-								local mob = humanoid.Parent
-								if mob and humanoid.Health > 0 and humanoid:IsDescendantOf(workspace)
-									and (isEvent(mob.Name) or isEvent(humanoid.DisplayName) or isEvent(humanoid.Name))
-								then
-									local part = mob:FindFirstChild("HumanoidRootPart")
-									local d = part and (part.Position - root.Position).Magnitude
-									if d and d <= distance then
-										best, distance = mob, d
+							local enemies = workspace:FindFirstChild("Enemies")
+							-- Bo sung truc tiep Humanoid trong Enemies moi lan quet, ke ca vua spawn.
+							if enemies then
+								for _, model in enemies:GetChildren() do
+									if model:IsA("Model") then
+										local found = model:FindFirstChildOfClass("Humanoid") or model:FindFirstChildWhichIsA("Humanoid", true)
+										if found then living[found] = true end
 									end
+								end
+							end
+							local best, distance = nil, 500
+							for humanoid in living do
+								if not humanoid:IsDescendantOf(workspace) then
+									living[humanoid] = nil
+									continue
+								end
+								local mob = getMobModel(humanoid)
+								if mob and humanoid.Health > 0
+									and (isEvent(mob.Name) or isEvent(humanoid.DisplayName) or isEvent(humanoid.Name)) then
+									local part = mob:FindFirstChild("HumanoidRootPart") or mob.PrimaryPart or mob:FindFirstChildWhichIsA("BasePart", true)
+									local d = part and (part.Position - root.Position).Magnitude
+									if d and d <= distance then best, distance = mob, d end
 								end
 							end
 							return best
@@ -32698,17 +32701,22 @@ local DuboUI = LoadDuboUI()
 
 						-- vong danh rieng: cam vo, treo sat dau quai, danh nhanh + danh thuong
 						local function kill(arg, mob)
-							local target = mob:FindFirstChildOfClass("Humanoid")
+							local target = mob:FindFirstChildOfClass("Humanoid") or mob:FindFirstChildWhichIsA("Humanoid", true)
 							local began, reported = os.clock(), 0
 							while DUBOHUB.IsActive(arg) and target and target.Health > 0 and mob.Parent and os.clock() - began < 60 do
-								local part = mob:FindFirstChild("HumanoidRootPart")
+								local priorityMob = findMob()
+								if priorityMob and priorityMob ~= mob then break end
+								local part = mob:FindFirstChild("HumanoidRootPart") or mob.PrimaryPart
 								local character, humanoid, root = body()
 								if not (part and root and humanoid.Health > 0) then
 									break
 								end
 								if (part.Position - root.Position).Magnitude > 60 then
 									release()
-									if not fly(arg, part.Position + Vector3.new(0, 10, 0), 8) then
+									if not fly(arg, part.Position + Vector3.new(0, 10, 0), 8, function()
+										local nextMob = findMob()
+										return nextMob and nextMob ~= mob
+									end) then
 										break
 									end
 								end
