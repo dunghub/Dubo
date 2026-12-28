@@ -32423,16 +32423,52 @@ local DuboUI = LoadDuboUI()
 						local names = { "Boxed Snowman", "Present Goon", "Runaway Elf", "Present Thief", "Evil Elf" }
 						local skip = setmetatable({}, { __mode = "k" })
 						
-						-- Nhan dien ten quai event: bo cap level va khoang trang thua
-						local function isEvent(name)
-							if type(name) ~= "string" then
-								return false
+						-- Nhan dien ten linh hoat, khong can trung khop tung ky tu.
+						local function nameWords(value)
+							value = tostring(value or ""):lower():gsub("%b[]", " ")
+							local words = {}
+							for word in value:gmatch("[%w]+") do
+								words[#words + 1] = word
 							end
-							local clean = name:gsub("%s*%[.-%]", ""):gsub("^%s+", ""):gsub("%s+$", "")
-							for _, eventName in ipairs(names) do
-								if clean == eventName then
-									return true
+							return words
+						end
+						local eventWords = {}
+						for _, eventName in ipairs(names) do
+							eventWords[#eventWords + 1] = nameWords(eventName)
+						end
+						local function similarWord(actual, expected)
+							if actual == expected or actual:sub(1, #expected) == expected then return true end
+							-- Chap nhan sai lech mot ky tu voi tu dai, tranh bat nham ten khac.
+							if math.abs(#actual - #expected) > 1 or #expected < 5 then return false end
+							local i, j, edits = 1, 1, 0
+							while i <= #actual and j <= #expected do
+								if actual:sub(i, i) == expected:sub(j, j) then
+									i, j = i + 1, j + 1
+								else
+									edits = edits + 1
+									if edits > 1 then return false end
+									if #actual > #expected then i = i + 1
+									elseif #expected > #actual then j = j + 1
+									else i, j = i + 1, j + 1 end
 								end
+							end
+							if i <= #actual or j <= #expected then edits = edits + 1 end
+							return edits <= 1
+						end
+						local function isEvent(name)
+							local words = nameWords(name)
+							if #words == 0 then return false end
+							for _, wanted in ipairs(eventWords) do
+								local matched = 0
+								for _, expected in ipairs(wanted) do
+									for _, actual in ipairs(words) do
+										if similarWord(actual, expected) then
+											matched = matched + 1
+											break
+										end
+									end
+								end
+								if matched == #wanted then return true end
 							end
 							return false
 						end
@@ -32463,41 +32499,34 @@ local DuboUI = LoadDuboUI()
 							end
 						end
 						
-						-- quai su kien con song trong 1200 stud, lay con gan nhat
+						-- Quai su kien con song trong 500 stud, lay con gan nhat
 						local function findMob()
 							local _, _, root = body()
 							if not root then
 								return nil
 							end
 							watch()
-							local best, distance = nil, 1200
-							-- Quet danh sach Humanoid dang song, ke ca quai moi spawn sau khi mo hop
-							local enemies = workspace:FindFirstChild("Enemies")
-							for _, model in enemies and enemies:GetChildren() or {} do
-								local found = model:FindFirstChildOfClass("Humanoid")
-								if found then
-									living[found] = true
-								end
-							end
-							for humanoid in living do
-								if not humanoid:IsDescendantOf(workspace) then
-									living[humanoid] = nil
-									continue
-								end
-								if humanoid.Health <= 0 then
-									continue
-								end
-								-- Humanoid co the nam trong model con; tim model chua HumanoidRootPart
+							local best, distance = nil, 500
+							-- quet them thu muc quai moi lan cho chac
+	local enemies = workspace:FindFirstChild("Enemies")
+	for _, model in enemies and enemies:GetChildren() or {} do
+		local found = model:FindFirstChildOfClass("Humanoid")
+		if found then
+			living[found] = true
+		end
+	end
+	for humanoid in living do
+		if not humanoid:IsDescendantOf(game) then
+			living[humanoid] = nil
+			continue
+		end
 								local mob = humanoid.Parent
-								while mob and mob ~= workspace and not mob:FindFirstChild("HumanoidRootPart") do
-									mob = mob.Parent
-								end
-								if mob and mob:IsA("Model")
+								if mob and humanoid.Health > 0 and humanoid:IsDescendantOf(workspace)
 									and (isEvent(mob.Name) or isEvent(humanoid.DisplayName) or isEvent(humanoid.Name))
 								then
 									local part = mob:FindFirstChild("HumanoidRootPart")
 									local d = part and (part.Position - root.Position).Magnitude
-									if d and d < distance then
+									if d and d <= distance then
 										best, distance = mob, d
 									end
 								end
@@ -32730,31 +32759,21 @@ local DuboUI = LoadDuboUI()
 											task.wait(1)
 										else
 											local started = nil
-											while DUBOHUB.IsActive(arg) and box.Parent and part.Parent do
-												-- Kiem tra quai truoc moi thao tac voi hop; neu co thi danh ngay
-												local appeared = findMob()
-												if appeared then
-													release()
-													kill(arg, appeared)
-													break
-												end
+											while DUBOHUB.IsActive(arg) and box.Parent and part.Parent and not findMob() do
 												local _, humanoid, root = body()
-												if not (root and humanoid and humanoid.Health > 0) then
+												if not (root and humanoid.Health > 0) then
 													break
 												end
+												-- dung duoi dat sat hop
 												local spot, center = standSpot(box, root.Position)
 												if (root.Position - spot).Magnitude > 3 then
+													-- dang bay ma co quai thi quay sang danh quai
 													fly(arg, spot, 1.5, findMob)
-													local appearedAfterFlight = findMob()
-													if appearedAfterFlight then
-														release()
-														kill(arg, appearedAfterFlight)
-														break
-													end
 												else
 													started = started or os.clock()
 													hold(root)
 													punch(center)
+													-- dap 20 giay khong vo thi bo qua 1 phut
 													if os.clock() - started > 20 then
 														skip[box] = os.clock() + 60
 														break
