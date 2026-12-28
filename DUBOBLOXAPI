@@ -32505,25 +32505,37 @@ local DuboUI = LoadDuboUI()
 							return nil
 						end
 
-						-- Quai su kien con song trong 500 stud, uu tien con gan nhat.
-						-- Dung dung ham nhan dien enemy goc cua hub (fn5), khong tu quet Humanoid toan workspace.
-						-- Chi quet cac Model truc tiep trong v4.Enemies; mob vua spawn se duoc thay o lan lap tiep theo.
+						-- Quet theo dung hai container ma ham fn6 goc cua hub dang quet:
+						-- v4.Enemies va ReplicatedStorage. fn5 xac nhan mob song + co HRP.
+						-- Bo qua mob stale dimension giong logic fn6; chon mob su kien gan nhat trong 500 stud.
 						local function findMob()
 							local _, _, root = body()
 							if not root then return nil end
 
-							local enemies = v4 and v4.Enemies
-							if not enemies then return nil end
+							local containers = {}
+							if v4 and v4:FindFirstChild("Enemies") then
+								containers[#containers + 1] = v4.Enemies
+							end
+							local replicated = game:GetService("ReplicatedStorage")
+							containers[#containers + 1] = replicated
 
 							local best, bestDistance = nil, 500
-							for _, mob in ipairs(enemies:GetChildren()) do
-								if mob:IsA("Model") and isEvent(mob.Name) then
-									-- fn5 la ham goc: xac nhan Model co Humanoid, HumanoidRootPart va con song.
-									local valid, humanoid, mobRoot = fn5(mob)
-									if valid and humanoid and mobRoot then
-										local distance = (mobRoot.Position - root.Position).Magnitude
-										if distance <= bestDistance then
-											best, bestDistance = mob, distance
+							for _, container in ipairs(containers) do
+								for _, mob in ipairs(container:GetChildren()) do
+									if mob:IsA("Model") and isEvent(mob.Name) then
+										local stale = false
+										if HubCore and HubCore.StaleDimension then
+											local ok, result = pcall(HubCore.StaleDimension, mob, container)
+											stale = ok and result == true
+										end
+										if not stale then
+											local valid, humanoid, mobRoot = fn5(mob)
+											if valid and humanoid and mobRoot then
+												local distance = (mobRoot.Position - root.Position).Magnitude
+												if distance <= bestDistance then
+													best, bestDistance = mob, distance
+												end
+											end
 										end
 									end
 								end
