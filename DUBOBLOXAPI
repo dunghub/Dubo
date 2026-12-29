@@ -32423,13 +32423,56 @@ local DuboUI = LoadDuboUI()
 						local names = { "Boxed Snowman", "Present Goon", "Runaway Elf", "Present Thief", "Evil Elf" }
 						local skip = setmetatable({}, { __mode = "k" })
 						
-						-- chi nhan dung 5 ten, bo phan [Lv. ...] phia sau
-						local function isEvent(name)
-							local lower = string.lower(name)
-							for _, wanted in names do
-								if lower:find(wanted:lower(), 1, true) then
-									return true
+						-- Nhan dien ten linh hoat, khong can trung khop tung ky tu.
+						local function nameWords(value)
+							value = tostring(value or ""):lower():gsub("%b[]", " ")
+							local words = {}
+							for word in value:gmatch("[%w]+") do
+								words[#words + 1] = word
+							end
+							return words
+						end
+						local eventWords = {}
+						for _, eventName in ipairs(names) do
+							eventWords[#eventWords + 1] = nameWords(eventName)
+						end
+						local function similarWord(actual, expected)
+							if actual == expected then return true end
+							-- Chap nhan ten bi rut gon/chen them hau to, nhung khong bat tu qua ngan.
+							if math.min(#actual, #expected) >= 4 then
+								if actual:sub(1, #expected) == expected or expected:sub(1, #actual) == actual then return true end
+							end
+							-- Chap nhan sai lech toi da mot ky tu voi tu dai.
+							if math.abs(#actual - #expected) > 1 or math.min(#actual, #expected) < 5 then return false end
+							local i, j, edits = 1, 1, 0
+							while i <= #actual and j <= #expected do
+								if actual:sub(i, i) == expected:sub(j, j) then
+									i, j = i + 1, j + 1
+								else
+									edits = edits + 1
+									if edits > 1 then return false end
+									if #actual > #expected then i = i + 1
+									elseif #expected > #actual then j = j + 1
+									else i, j = i + 1, j + 1 end
 								end
+							end
+							if i <= #actual or j <= #expected then edits = edits + 1 end
+							return edits <= 1
+						end
+						local function isEvent(name)
+							local words = nameWords(name)
+							if #words == 0 then return false end
+							for _, wanted in ipairs(eventWords) do
+								local matched = 0
+								for _, expected in ipairs(wanted) do
+									for _, actual in ipairs(words) do
+										if similarWord(actual, expected) then
+											matched = matched + 1
+											break
+										end
+									end
+								end
+								if matched == #wanted then return true end
 							end
 							return false
 						end
@@ -32439,51 +32482,61 @@ local DuboUI = LoadDuboUI()
 							return c, c and c:FindFirstChildOfClass("Humanoid"), c and c:FindFirstChild("HumanoidRootPart")
 						end
 
-						-- dang song va dung 1 trong 5 ten thi tra ve, khong luu gi ca
-						local function check(model, root)
-							if not model:IsA("Model") then
-								return nil
+						-- Theo doi Humanoid moi va quet truc tiep Enemies de khong bo sot quai vua spawn.
+						local living = setmetatable({}, { __mode = "k" })
+						local watching = false
+						local function watch()
+							if watching then return end
+							watching = true
+							workspace.DescendantAdded:Connect(function(obj)
+								if obj:IsA("Humanoid") then living[obj] = true end
+							end)
+							for _, obj in workspace:GetDescendants() do
+								if obj:IsA("Humanoid") then living[obj] = true end
 							end
-							local humanoid = model:FindFirstChildOfClass("Humanoid")
-							if not (humanoid and humanoid.Health > 0) then
-								return nil
-							end
-							if not (isEvent(model.Name) or isEvent(humanoid.DisplayName)) then
-								return nil
-							end
-							local part = model:FindFirstChild("HumanoidRootPart") or model.PrimaryPart
-							return part and (part.Position - root.Position).Magnitude
 						end
-						
-						local lastDeep = 0
-						
+
+						local function getMobModel(humanoid)
+							local node = humanoid and humanoid.Parent
+							while node and node ~= workspace do
+								if node:IsA("Model") then return node end
+								node = node.Parent
+							end
+							return nil
+						end
+
+						-- Quet theo dung hai container ma ham fn6 goc cua hub dang quet:
+						-- v4.Enemies va ReplicatedStorage. fn5 xac nhan mob song + co HRP.
+						-- Bo qua mob stale dimension giong logic fn6; chon mob su kien gan nhat trong 500 stud.
 						local function findMob()
 							local _, _, root = body()
-							if not root then
-								return nil
+							if not root then return nil end
+
+							local containers = {}
+							if v4 and v4:FindFirstChild("Enemies") then
+								containers[#containers + 1] = v4.Enemies
 							end
-							local best, distance = nil, 500
-							local function try(model)
-								local d = check(model, root)
-								if d and d <= distance then
-									best, distance = model, d
-								end
-							end
-						
-							local enemies = workspace:FindFirstChild("Enemies")
-							for _, model in enemies and enemies:GetChildren() or {} do
-								try(model)
-							end
-							for _, model in workspace:GetChildren() do
-								try(model)
-							end
-						
-							-- khong thay thi luc ca map, moi giay 1 lan cho do nang may
-							if not best and os.clock() - lastDeep > 1 then
-								lastDeep = os.clock()
-								for _, obj in workspace:GetDescendants() do
-									if obj:IsA("Humanoid") and obj.Parent then
-										try(obj.Parent)
+							local replicated = game:GetService("ReplicatedStorage")
+							containers[#containers + 1] = replicated
+
+							local best, bestDistance = nil, 500
+							for _, container in ipairs(containers) do
+								for _, mob in ipairs(container:GetChildren()) do
+									if mob:IsA("Model") and isEvent(mob.Name) then
+										local stale = false
+										if HubCore and HubCore.StaleDimension then
+											local ok, result = pcall(HubCore.StaleDimension, mob, container)
+											stale = ok and result == true
+										end
+										if not stale then
+											local valid, humanoid, mobRoot = fn5(mob)
+											if valid and humanoid and mobRoot then
+												local distance = (mobRoot.Position - root.Position).Magnitude
+												if distance <= bestDistance then
+													best, bestDistance = mob, distance
+												end
+											end
+										end
 									end
 								end
 							end
@@ -32516,7 +32569,7 @@ local DuboUI = LoadDuboUI()
 						local function fly(arg, goal, range, stop)
 							local RunService = game:GetService("RunService")
 							local solid, result = {}, false
-							while DUBOHUB.IsActive(arg) do
+							while (arg.Alive and arg.Alive()) or (not arg.Alive and DUBOHUB.IsActive(arg)) do
 								local character, humanoid, root = body()
 								if not (root and humanoid.Health > 0) or (stop and stop()) then
 									break
@@ -32654,17 +32707,22 @@ local DuboUI = LoadDuboUI()
 
 						-- vong danh rieng: cam vo, treo sat dau quai, danh nhanh + danh thuong
 						local function kill(arg, mob)
-							local target = mob:FindFirstChildOfClass("Humanoid")
+							local target = mob:FindFirstChildOfClass("Humanoid") or mob:FindFirstChildWhichIsA("Humanoid", true)
 							local began, reported = os.clock(), 0
 							while DUBOHUB.IsActive(arg) and target and target.Health > 0 and mob.Parent and os.clock() - began < 60 do
-								local part = mob:FindFirstChild("HumanoidRootPart")
+								local priorityMob = findMob()
+								if priorityMob and priorityMob ~= mob then break end
+								local part = mob:FindFirstChild("HumanoidRootPart") or mob.PrimaryPart
 								local character, humanoid, root = body()
 								if not (part and root and humanoid.Health > 0) then
 									break
 								end
 								if (part.Position - root.Position).Magnitude > 60 then
 									release()
-									if not fly(arg, part.Position + Vector3.new(0, 10, 0), 8) then
+									if not fly(arg, part.Position + Vector3.new(0, 10, 0), 8, function()
+										local nextMob = findMob()
+										return nextMob and nextMob ~= mob
+									end) then
 										break
 									end
 								end
@@ -32698,16 +32756,17 @@ local DuboUI = LoadDuboUI()
 							release()
 						end
 
-						local candySection = ui.Event:AddSection({ Name = "Candy", Desc = "Christmas gift boxes", Icon = "zap" })
-
-						DUBOHUB.AddAuto(candySection, {
+						DUBOHUB.AddAuto(ui.Event:AddSection({ Name = "Candy", Desc = "Christmas gift boxes", Icon = "zap" }), {
 							Name = "Auto Farm Candy",
 							Vietnamese = "Tự Động Cày Kẹo",
 							Desc = "Breaks gift boxes and kills the event mobs",
 							Flag = "ZAutoCandy",
 							Run = function(arg)
-								game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Candy", Text = "Ban 4 dang chay", Duration = 6 })
 								while DUBOHUB.IsActive(arg) do
+									if HubCore.HourlyBusy then
+										task.wait(1)
+										continue
+									end
 									local mob = findMob()
 									if mob then
 										kill(arg, mob)
@@ -32748,23 +32807,211 @@ local DuboUI = LoadDuboUI()
 							end,
 						})
 
-						DUBOHUB.AddAuto(candySection, {
-							Name = "Auto Random Event",
-							Vietnamese = "Tự Động Random Sự Kiện",
-							Desc = "Rolls the Winter26 event gacha",
-							Flag = "ZAutoRandomEvent",
-							Run = function(arg)
-								local net = game:GetService("ReplicatedStorage"):WaitForChild("Modules"):WaitForChild("Net")
-								local remote = net:WaitForChild("RF/GachaNetworkRF")
-								while DUBOHUB.IsActive(arg) do
-									local ok, result = pcall(remote.InvokeServer, remote, { Context = "Purchase", BoxName = "Winter26Gacha" })
-									arg.Log("[Event Random] " .. (ok and tostring(result) or ("Loi " .. tostring(result))))
-									-- cho 5 giay roi quay tiep, tat la dung ngay
-									local until_ = os.clock() + 5
-									while DUBOHUB.IsActive(arg) and os.clock() < until_ do
-										task.wait(0.25)
+						-- ===== Su kien Giang Sinh =====
+						local christmas = ui.Event:AddSection({ Name = "Christmas", Desc = "Gifts, gacha, Krampus", Icon = "zap" })
+						local generation = {}
+
+						-- cong tac chay nen: chay song song voi farm
+						local function background(name, vietnamese, flag, delaySeconds, step)
+							DUBOHUB.Add(christmas, "Toggle", {
+								Name = name,
+								Vietnamese = vietnamese,
+								Flag = flag,
+								Default = false,
+								Callback = function(on)
+									generation[flag] = (generation[flag] or 0) + 1
+									local mine = generation[flag]
+									if not on then
+										if flag == "ZHourlyPresent" then
+											HubCore.HourlyBusy = false
+										end
+										return
+									end
+									task.spawn(function()
+										local function alive()
+											return generation[flag] == mine
+										end
+										while alive() do
+											local ok, err = pcall(step, alive)
+											if not ok then
+												HubCore.HourlyBusy = false
+												warn("[Christmas] " .. name .. ": " .. tostring(err))
+											end
+											task.wait(delaySeconds)
+										end
+									end)
+								end,
+							})
+						end
+
+						local function notify(text)
+							pcall(function()
+								game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Christmas", Text = text, Duration = 4 })
+							end)
+						end
+
+						local function giftTool()
+							local character = body()
+							for _, place in { character, player:FindFirstChild("Backpack") } do
+								for _, item in place and place:GetChildren() or {} do
+									if item:IsA("Tool") and item.Name:find("Holiday Gift", 1, true) then
+										return item
 									end
 								end
+							end
+							return nil
+						end
+
+						local function equipGift()
+							local tool = giftTool()
+							local character, humanoid = body()
+							if tool and humanoid and tool.Parent ~= character then
+								humanoid:EquipTool(tool)
+								task.wait(0.3)
+							end
+							return tool
+						end
+
+						background("Auto Random Event", "Tự Động Random Sự Kiện", "ZAutoRandomEvent", 5, function()
+							local remote = game:GetService("ReplicatedStorage").Modules.Net["RF/GachaNetworkRF"]
+							local result = remote:InvokeServer({ Context = "Purchase", BoxName = "Winter26Gacha" })
+							print("[Christmas] Gacha", result)
+						end)
+
+						background("Auto Open Holiday Gift", "Tự Động Mở Quà", "ZOpenGift", 1.5, function()
+							local tool = equipGift()
+							local remote = tool and tool:FindFirstChild("ConsumeEvent", true)
+							if remote and remote:IsA("RemoteFunction") then
+								remote:InvokeServer("Use")
+							end
+						end)
+
+						background("Auto Store Holiday Gift", "Tự Động Cất Quà", "ZStoreGift", 5, function()
+							if equipGift() then
+								game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("StoreHolidayGift")
+							end
+						end)
+
+						-- qua theo gio: con 2 phut thi bay toi CandyCane, dem xong thi nhat
+						local presentSpot = nil
+
+						local function countdown()
+							local map = workspace:FindFirstChild("Map")
+							local cane = map and map:FindFirstChild("CandyCane")
+							for _, label in cane and cane:GetDescendants() or {} do
+								if label:IsA("TextLabel") then
+									local minutes, seconds = label.Text:gsub("<.->", ""):match("(%d+):(%d%d)")
+									if minutes then
+										local billboard = label:FindFirstAncestorWhichIsA("BillboardGui")
+										local anchor = billboard and (billboard.Adornee or billboard.Parent)
+											or label:FindFirstAncestorWhichIsA("BasePart")
+										if anchor and anchor:IsA("Attachment") then
+											presentSpot = anchor.WorldPosition
+										elseif anchor and anchor:IsA("BasePart") then
+											presentSpot = anchor.Position
+										else
+											presentSpot = cane:GetPivot().Position
+										end
+										return tonumber(minutes) * 60 + tonumber(seconds)
+									end
+								end
+							end
+							return nil
+						end
+
+						local function ground(position)
+							local params = RaycastParams.new()
+							params.FilterType = Enum.RaycastFilterType.Exclude
+							params.FilterDescendantsInstances = { player.Character }
+							params.RespectCanCollide = true
+							local hit = workspace:Raycast(position, Vector3.new(0, -200, 0), params)
+							return hit and hit.Position + Vector3.new(0, 3, 0) or position
+						end
+
+						local function presentBox()
+							local origin = workspace:FindFirstChild("_WorldOrigin")
+							local _, _, root = body()
+							local best, distance = nil, 200
+							for _, model in root and origin and origin:GetChildren() or {} do
+								local part = model:FindFirstChild("Box") or model:FindFirstChild("Root")
+								if part and part:IsA("BasePart") and presentSpot and (part.Position - presentSpot).Magnitude < 200 then
+									local usable = part:FindFirstChildOfClass("ProximityPrompt") or part:FindFirstChildOfClass("TouchTransmitter")
+									local d = (part.Position - root.Position).Magnitude
+									if usable and d < distance then
+										best, distance = part, d
+									end
+								end
+							end
+							return best
+						end
+
+						background("Auto Hourly Present", "Tự Động Nhận Quà Theo Giờ", "ZHourlyPresent", 1, function(alive)
+							local left = countdown()
+							if not left or left > 120 or not presentSpot then
+								return
+							end
+
+							-- bao cho farm keo tam dung
+							HubCore.HourlyBusy = true
+							notify("Sap co qua, bay toi CandyCane")
+							local job = { Alive = alive }
+							fly(job, ground(presentSpot), 6)
+
+							local finish = os.clock() + left + 45
+							while alive() and os.clock() < finish do
+								local part = presentBox()
+								if part then
+									local prompt = part:FindFirstChildOfClass("ProximityPrompt")
+									fly(job, part.Position + Vector3.new(0, 2, 0), prompt and 6 or 1.5)
+									if prompt and fireproximityprompt then
+										fireproximityprompt(prompt)
+									end
+								end
+								task.wait(0.2)
+							end
+							release()
+							HubCore.HourlyBusy = false
+						end)
+
+						-- Krampus: goi o Tree Elf roi danh (chiem quyen di chuyen nhu farm)
+						DUBOHUB.AddAuto(christmas, {
+							Name = "Auto Summon Krampus",
+							Vietnamese = "Tự Động Gọi Và Đánh Krampus",
+							Flag = "ZKrampus",
+							Run = function(arg)
+								local ok, config = pcall(function()
+									return require(player.PlayerScripts.ChristmasLocal.TreeElfConfig)
+								end)
+								if not ok then
+									arg.Log("[Krampus] Khong doc duoc TreeElfConfig")
+								end
+								local nextSummon = 0
+								while DUBOHUB.IsActive(arg) do
+									local enemies = workspace:FindFirstChild("Enemies")
+									local boss = nil
+									for _, mob in enemies and enemies:GetChildren() or {} do
+										local humanoid = mob:FindFirstChildOfClass("Humanoid")
+										if mob.Name:find("Krampus", 1, true) and humanoid and humanoid.Health > 0 then
+											boss = mob
+											break
+										end
+									end
+
+									if boss then
+										kill(arg, boss)
+									elseif ok and os.clock() >= nextSummon then
+										local at = typeof(config.AT) == "CFrame" and config.AT.Position or config.AT
+										if fly(arg, at, 8) then
+											local remote = game:GetService("ReplicatedStorage").Remotes[config.REMOTE]
+											local sent, result = pcall(remote.InvokeServer, remote, config.COMMANDS.Summon)
+											arg.Log("[Krampus] " .. tostring(sent and result))
+											nextSummon = os.clock() + 15
+										end
+										release()
+									end
+									task.wait(0.5)
+								end
+								release()
 							end,
 						})
 					end
