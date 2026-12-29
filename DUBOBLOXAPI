@@ -30782,6 +30782,7 @@ local DuboUI = LoadDuboUI()
 									{ "Race Trainer", "What the V4 trainer says", "zap" },
 								},
 							},
+							{ Name = "Event", Desc = "Christmas event", Icon = "zap" },
 							{
 								Name = "Settings",
 								Desc = "Language and support",
@@ -32706,11 +32707,11 @@ local DuboUI = LoadDuboUI()
 						end
 
 						-- vong danh rieng: cam vo, treo sat dau quai, danh nhanh + danh thuong
-						local function kill(arg, mob)
+						local function kill(arg, mob, focus)
 							local target = mob:FindFirstChildOfClass("Humanoid") or mob:FindFirstChildWhichIsA("Humanoid", true)
 							local began, reported = os.clock(), 0
 							while DUBOHUB.IsActive(arg) and target and target.Health > 0 and mob.Parent and os.clock() - began < 60 do
-								local priorityMob = findMob()
+								local priorityMob = not focus and findMob()
 								if priorityMob and priorityMob ~= mob then break end
 								local part = mob:FindFirstChild("HumanoidRootPart") or mob.PrimaryPart
 								local character, humanoid, root = body()
@@ -32720,7 +32721,7 @@ local DuboUI = LoadDuboUI()
 								if (part.Position - root.Position).Magnitude > 60 then
 									release()
 									if not fly(arg, part.Position + Vector3.new(0, 10, 0), 8, function()
-										local nextMob = findMob()
+										local nextMob = not focus and findMob()
 										return nextMob and nextMob ~= mob
 									end) then
 										break
@@ -32757,7 +32758,7 @@ local DuboUI = LoadDuboUI()
 						end
 
 						DUBOHUB.AddAuto(ui.Event:AddSection({ Name = "Candy", Desc = "Christmas gift boxes", Icon = "zap" }), {
-							Name = "Auto Farm Candy",
+							Name = "Auto Christmas Gift Hunt",
 							Vietnamese = "Tự Động Cày Kẹo",
 							Desc = "Breaks gift boxes and kills the event mobs",
 							Flag = "ZAutoCandy",
@@ -32822,7 +32823,7 @@ local DuboUI = LoadDuboUI()
 									generation[flag] = (generation[flag] or 0) + 1
 									local mine = generation[flag]
 									if not on then
-										if flag == "ZHourlyPresent" then
+										if flag == "ZHourlyPresent" or flag == "ZRestock" then
 											HubCore.HourlyBusy = false
 										end
 										return
@@ -32872,13 +32873,13 @@ local DuboUI = LoadDuboUI()
 							return tool
 						end
 
-						background("Auto Random Event", "Tự Động Random Sự Kiện", "ZAutoRandomEvent", 5, function()
+						background("Auto Random Winter Fruit", "Tự Động Random Sự Kiện", "ZAutoRandomEvent", 5, function()
 							local remote = game:GetService("ReplicatedStorage").Modules.Net["RF/GachaNetworkRF"]
 							local result = remote:InvokeServer({ Context = "Purchase", BoxName = "Winter26Gacha" })
 							print("[Christmas] Gacha", result)
 						end)
 
-						background("Auto Open Holiday Gift", "Tự Động Mở Quà", "ZOpenGift", 1.5, function()
+						background("Auto Open Holiday Gifts", "Tự Động Mở Quà", "ZOpenGift", 1.5, function()
 							local tool = equipGift()
 							local remote = tool and tool:FindFirstChild("ConsumeEvent", true)
 							if remote and remote:IsA("RemoteFunction") then
@@ -32886,7 +32887,7 @@ local DuboUI = LoadDuboUI()
 							end
 						end)
 
-						background("Auto Store Holiday Gift", "Tự Động Cất Quà", "ZStoreGift", 5, function()
+						background("Auto Store Holiday Gifts", "Tự Động Cất Quà", "ZStoreGift", 5, function()
 							if equipGift() then
 								game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("StoreHolidayGift")
 							end
@@ -32945,7 +32946,7 @@ local DuboUI = LoadDuboUI()
 							return best
 						end
 
-						background("Auto Hourly Present", "Tự Động Nhận Quà Theo Giờ", "ZHourlyPresent", 1, function(alive)
+						background("Auto Collect Hourly Presents", "Tự Động Nhận Quà Theo Giờ", "ZHourlyPresent", 1, function(alive)
 							local left = countdown()
 							if not left or left > 120 or not presentSpot then
 								return
@@ -32973,6 +32974,115 @@ local DuboUI = LoadDuboUI()
 							HubCore.HourlyBusy = false
 						end)
 
+						-- ===== Krampus: cong vao khu boss =====
+						local function eventConfig(...)
+							local node = player.PlayerScripts:FindFirstChild("ChristmasLocal")
+							for _, name in { ... } do
+								node = node and node:FindFirstChild(name)
+							end
+							if not node then
+								return nil
+							end
+							local ok, result = pcall(require, node)
+							return ok and result or nil
+						end
+
+						local function position(value)
+							return typeof(value) == "CFrame" and value.Position or value
+						end
+
+						local function findKrampus()
+							local enemies = workspace:FindFirstChild("Enemies")
+							for _, mob in enemies and enemies:GetChildren() or {} do
+								local humanoid = mob:FindFirstChildOfClass("Humanoid")
+								if mob.Name:find("Krampus", 1, true) and humanoid and humanoid.Health > 0 then
+									return mob
+								end
+							end
+							return nil
+						end
+
+						local nextGate = 0
+
+						-- tra ve true khi tran dang mo (dang bay vao hoac da o trong khu boss)
+						local function enterArena(arg)
+							local gate = eventConfig("KrampusGate", "Config")
+							if not gate or workspace:GetAttribute(gate.ATTRIBUTES.Fight) ~= gate.FIGHTS.Open then
+								return false
+							end
+							local map = workspace:FindFirstChild("Map")
+							local island = map and map:FindFirstChild(gate.ISLAND)
+							if not island then
+								fly(arg, position(gate.AT), 8)
+								release()
+								return true
+							end
+							local at = position(gate.frame(island))
+							local _, _, root = body()
+							if not root then
+								return true
+							end
+							if (root.Position - at).Magnitude > gate.RADIUS then
+								fly(arg, at, gate.RADIUS)
+								release()
+							elseif os.clock() >= nextGate then
+								nextGate = os.clock() + gate.COOLDOWN
+								game:GetService("ReplicatedStorage").Remotes[gate.REMOTE]:FireServer(gate.COMMANDS.Enter)
+								task.wait(3)
+							end
+							return true
+						end
+
+						DUBOHUB.AddAuto(christmas, {
+							Name = "Auto Farm Krampus",
+							Vietnamese = "Tự Động Cày Krampus",
+							Desc = "Tự động vào khu boss và farm Krampus",
+							Flag = "ZFarmKrampus",
+							Run = function(arg)
+								while DUBOHUB.IsActive(arg) do
+									local boss = findKrampus()
+									if boss then
+										kill(arg, boss, true)
+									elseif not enterArena(arg) then
+										arg.Log("[Krampus] Dang cho tran mo")
+										task.wait(2)
+									end
+									task.wait(0.5)
+								end
+								release()
+							end,
+						})
+
+						-- ===== Doi 10 Christmas Stocking khi het luot giao qua =====
+						background("Auto Restock Deliveries", "Tự Động Đổi Lượt Giao Quà", "ZRestock", 10, function(alive)
+							local config = eventConfig("SantaConfig")
+							if not config then
+								return
+							end
+							local remote = game:GetService("ReplicatedStorage").Remotes:FindFirstChild(config.REMOTE)
+							local santa = remote and remote:InvokeServer(config.COMMANDS.Status)
+							if type(santa) ~= "table" or santa.Left ~= 0 or not santa.Round then
+								return
+							end
+							if (tonumber(santa.Owned) or 0) < config.RESTOCK.Amount or HubCore.HourlyBusy then
+								return
+							end
+
+							local npc = nil
+							for _, folder in { workspace:FindFirstChild("NPCs"), game:GetService("ReplicatedStorage"):FindFirstChild("NPCs") } do
+								npc = npc or folder:FindFirstChild(config.NPC)
+							end
+							local at = npc and npc:GetPivot().Position or Vector3.new(-462, 22.27, -14171)
+
+							HubCore.HourlyBusy = true
+							local job = { Alive = alive }
+							if fly(job, at, 8) and npc then
+								notify("Restock: " .. tostring(remote:InvokeServer(config.COMMANDS.Restock)))
+							end
+							release()
+							HubCore.HourlyBusy = false
+						end)
+
 						-- Krampus: goi o Tree Elf roi danh (chiem quyen di chuyen nhu farm)
 						DUBOHUB.AddAuto(christmas, {
 							Name = "Auto Summon Krampus",
@@ -32987,19 +33097,11 @@ local DuboUI = LoadDuboUI()
 								end
 								local nextSummon = 0
 								while DUBOHUB.IsActive(arg) do
-									local enemies = workspace:FindFirstChild("Enemies")
-									local boss = nil
-									for _, mob in enemies and enemies:GetChildren() or {} do
-										local humanoid = mob:FindFirstChildOfClass("Humanoid")
-										if mob.Name:find("Krampus", 1, true) and humanoid and humanoid.Health > 0 then
-											boss = mob
-											break
-										end
-									end
+									local boss = findKrampus()
 
 									if boss then
-										kill(arg, boss)
-									elseif ok and os.clock() >= nextSummon then
+										kill(arg, boss, true)
+									elseif not enterArena(arg) and ok and os.clock() >= nextSummon then
 										local at = typeof(config.AT) == "CFrame" and config.AT.Position or config.AT
 										if fly(arg, at, 8) then
 											local remote = game:GetService("ReplicatedStorage").Remotes[config.REMOTE]
