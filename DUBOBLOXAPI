@@ -32698,7 +32698,9 @@ local DuboUI = LoadDuboUI()
 							release()
 						end
 
-						DUBOHUB.AddAuto(ui.Event:AddSection({ Name = "Candy", Desc = "Christmas gift boxes", Icon = "zap" }), {
+						local candySection = ui.Event:AddSection({ Name = "Candy", Desc = "Christmas gift boxes", Icon = "zap" })
+
+						DUBOHUB.AddAuto(candySection, {
 							Name = "Auto Farm Candy",
 							Vietnamese = "Tự Động Cày Kẹo",
 							Desc = "Breaks gift boxes and kills the event mobs",
@@ -32743,6 +32745,26 @@ local DuboUI = LoadDuboUI()
 									task.wait(0.1)
 								end
 								release()
+							end,
+						})
+
+						DUBOHUB.AddAuto(candySection, {
+							Name = "Auto Random Event",
+							Vietnamese = "Tự Động Random Sự Kiện",
+							Desc = "Rolls the Winter26 event gacha",
+							Flag = "ZAutoRandomEvent",
+							Run = function(arg)
+								local net = game:GetService("ReplicatedStorage"):WaitForChild("Modules"):WaitForChild("Net")
+								local remote = net:WaitForChild("RF/GachaNetworkRF")
+								while DUBOHUB.IsActive(arg) do
+									local ok, result = pcall(remote.InvokeServer, remote, { Context = "Purchase", BoxName = "Winter26Gacha" })
+									arg.Log("[Event Random] " .. (ok and tostring(result) or ("Loi " .. tostring(result))))
+									-- cho 5 giay roi quay tiep, tat la dung ngay
+									local until_ = os.clock() + 5
+									while DUBOHUB.IsActive(arg) and os.clock() < until_ do
+										task.wait(0.25)
+									end
+								end
 							end,
 						})
 					end
