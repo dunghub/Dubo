@@ -30783,6 +30783,14 @@ local DuboUI = LoadDuboUI()
 								},
 							},
 							{
+								Name = "Event",
+								Desc = "Seasonal events",
+								Icon = "zap",
+								Sections = {
+									{ "Christmas", "Christmas event", "zap" },
+								},
+							},
+							{
 								Name = "Settings",
 								Desc = "Language and support",
 								Icon = "settings",
@@ -31275,6 +31283,9 @@ local DuboUI = LoadDuboUI()
 					["Movement, PvP, ESP, utility"] = "Di chuyển, PvP, ESP, tiện ích",
 					EVENT = "SỰ KIỆN",
 					["Seasonal events"] = "Sự kiện theo mùa",
+					CHRISTMAS = "GIÁNG SINH",
+					Christmas = "Giáng Sinh",
+					["Christmas event"] = "Event Giáng sinh",
 					FISHING = "CÂU CÁ",
 					["Fish, bait, angler quests"] = "Cá, mồi, nhiệm vụ câu cá",
 					TRAVEL = "DI CHUYỂN",
@@ -32508,9 +32519,8 @@ local plr = game:GetService("Players").LocalPlayer
 local replicated = game:GetService("ReplicatedStorage")
 local vim1 = game:GetService("VirtualInputManager")
 local RunSer = game:GetService("RunService")
-local TweenService = game:GetService("TweenService")
 local Enemies = workspace:WaitForChild("Enemies")
-local Sec, vector_, n2, v2 = 0.3, Vector3.zero, 0, nil
+local Sec, vector_, n2 = 0.3, Vector3.zero, 0
 local n16, v27, v31 = 1, 0, 0 -- so rac cua obfuscator, khong dung that
 local World3 = game.PlaceId == 7449423635 or game.PlaceId == 100117331123089
 local Dungeons = game.PlaceId == 73902483975735
@@ -32527,26 +32537,34 @@ local function fn6()
 	return character and character:FindFirstChild("HumanoidRootPart")
 end
 
-local goal
+-- Bay bang ham bay chinh cua hub (fn34 + fn30, dung Tween Speed trong cai dat)
+local flying, lastMove = false, 0
 local function fn8()
-	if v2 then v2:Cancel() v2 = nil end
-	goal = nil
+	if flying then
+		flying = false
+		v3(nil)
+	end
 end
 
 local function _tp(target)
 	local root = fn6()
 	if not root or typeof(target) ~= "CFrame" then return end
-	root.AssemblyLinearVelocity = Vector3.zero
-	if goal and (goal.Position - target.Position).Magnitude < 2 and v2 and v2.PlaybackState == Enum.PlaybackState.Playing then
-		return
+	flying, lastMove = true, os.clock()
+	local position = target.Position
+	if not fn34(position, root, getgenv().__NuBfFarm, log, "Christmas") then
+		fn30(position, { Height = 0 })
 	end
-	fn8()
-	local distance = (root.Position - target.Position).Magnitude
-	if distance < 20 then root.CFrame = target return end
-	goal = target
-	v2 = TweenService:Create(root, TweenInfo.new(distance / 300, Enum.EasingStyle.Linear), { CFrame = target })
-	v2:Play()
+	lastMove = os.clock()
 end
+
+-- ngung goi _tp thi tha nhan vat ra
+task.spawn(function()
+	while task.wait(0.5) do
+		if flying and os.clock() - lastMove > 1.5 then
+			fn8()
+		end
+	end
+end)
 
 local function weaponSc(toolTip)
 	local character = plr.Character
@@ -33220,7 +33238,7 @@ local Window = { SkipHiddenDialogue = t324.fn27 }
 			t324.Christmas.Status = function(arg2, arg3)
 				local v38, str3
 
-				if getgenv().Flags.InterfaceLanguage ~= "English" then
+				if ui.Language == "Tiếng Việt" then
 					if t324.t33[arg2] then
 						v38 = t324.t33[arg2][1]
 
@@ -33308,11 +33326,6 @@ local Window = { SkipHiddenDialogue = t324.fn27 }
 						index.CancelVersion = 1
 					end
 
-					if v2 then
-						v2:Cancel()
-						v2 = nil
-					end
-
 					fn8()
 					vector_ = Vector3.zero
 					n2 = -math.huge
@@ -33324,11 +33337,6 @@ local Window = { SkipHiddenDialogue = t324.fn27 }
 							index.CancelVersion = cancelVersion + 1
 						else
 							index.CancelVersion = 1
-						end
-
-						if v2 then
-							v2:Cancel()
-							v2 = nil
 						end
 
 						fn8()
@@ -39756,7 +39764,7 @@ local Window = { SkipHiddenDialogue = t324.fn27 }
 
 				local str3
 
-				if getgenv().Flags.InterfaceLanguage ~= "English" then
+				if ui.Language == "Tiếng Việt" then
 					str3 = "Đang triệu hồi Krampus"
 				else
 					str3 = "Summoning Krampus"
@@ -41736,19 +41744,20 @@ if not ok then
 end
 
 for _, item in {
-	{ "Auto Collect Hourly Presents", "HourlyPresents" },
-	{ "Auto Open Holiday Gifts", "OpenGifts" },
-	{ "Auto Store Holiday Gifts", "StoreGifts" },
-	{ "Auto Christmas Deliveries", "Deliveries" },
-	{ "Auto Christmas Gift Hunt", "GiftHunt" },
-	{ "Auto Farm Krampus", "Krampus" },
-	{ "Auto Summon Krampus", "Summon" },
-	{ "Auto Restock Deliveries", "Restock" },
-	{ "Auto Random Winter Fruit", "WinterRandom" },
+	{ "Auto Collect Hourly Presents", "HourlyPresents", "Tự Động Nhặt Quà Sự Kiện" },
+	{ "Auto Open Holiday Gifts", "OpenGifts", "Tự Động Mở Quà" },
+	{ "Auto Store Holiday Gifts", "StoreGifts", "Tự Động Cất Quà" },
+	{ "Auto Christmas Deliveries", "Deliveries", "Tự Động Giao Quà" },
+	{ "Auto Christmas Gift Hunt", "GiftHunt", "Tự Động Phá Hộp Quà" },
+	{ "Auto Farm Krampus", "Krampus", "Tự Động Farm Krampus" },
+	{ "Auto Summon Krampus", "Summon", "Tự Động Triệu Hồi Krampus" },
+	{ "Auto Restock Deliveries", "Restock", "Tự Động Đổi Thêm Lượt Giao Quà" },
+	{ "Auto Random Winter Fruit", "WinterRandom", "Tự Động Random Trái Winter" },
 } do
 	local flag = "AutoChristmas" .. item[2]
 	DUBOHUB.Add(section, "Toggle", {
 		Name = item[1],
+		Vietnamese = item[3],
 		Flag = flag,
 		Default = false,
 		Callback = function(on)
