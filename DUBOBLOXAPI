@@ -32549,9 +32549,18 @@ end
 local function _tp(target)
 	local root = fn6()
 	if not root or typeof(target) ~= "CFrame" then return end
-	flying, lastMove = true, os.clock()
 	local position = target.Position
-	if not fn34(position, root, getgenv().__NuBfFarm, log, "Christmas") then
+	local distance = (root.Position - position).Magnitude
+	-- toi noi thi tha bo bay de con di chuyen / lam nhiem vu, giong DUBOHUB.MoveTo
+	if distance <= 20 then
+		fn8()
+		root.AssemblyLinearVelocity = Vector3.zero
+		root.CFrame = target
+		return
+	end
+	flying, lastMove = true, os.clock()
+	-- duoi 300 (trong nha) thi bay thang, khong tim cong dich chuyen
+	if distance < 300 or not fn34(position, root, getgenv().__NuBfFarm, log, "Christmas") then
 		fn30(position, { Height = 0 })
 	end
 	lastMove = os.clock()
@@ -32577,12 +32586,14 @@ local function weaponSc(toolTip)
 	end
 end
 
-index.Kill = function(mob)
+index.Kill = function(mob, _, stand, height)
 	local part = mob and mob:FindFirstChild("HumanoidRootPart")
 	local root = fn6()
 	if not part or not root or not index.Alive(mob) then return end
 	weaponSc("Melee")
-	_tp(part.CFrame * CFrame.new(0, 25, 0))
+	-- dung dung vi tri va do cao ma logic event truyen vao (toi da 30)
+	local base = typeof(stand) == "CFrame" and stand.Position or part.Position
+	_tp(CFrame.new(base + Vector3.new(0, math.min(height or 25, 30), 0)))
 	if (root.Position - part.Position).Magnitude <= 55 then
 		replicated.Modules.Net["RE/RegisterAttack"]:FireServer(0.1)
 		HubCore.SendHits({}, part, { { mob, part } })
@@ -41730,6 +41741,40 @@ local Window = { SkipHiddenDialogue = t324.fn27 }
 				end
 			end)
 
+
+-- ===== LOG DEBUG (chi ghi lai, khong doi logic) -> DUBO/christmas_log.txt =====
+task.spawn(function()
+	local file, lines, last, hooked = "DUBO/christmas_log.txt", {}, nil, nil
+	local function write(text)
+		text = os.date("%H:%M:%S") .. " " .. text
+		print("[XmasLog] " .. text)
+		table.insert(lines, text)
+		if #lines > 400 then table.remove(lines, 1) end
+		pcall(writefile, file, table.concat(lines, "\n"))
+	end
+	while task.wait(0.5) do
+		local c = t324.Christmas
+		if c.Remote and c.Remote ~= hooked then
+			hooked = c.Remote
+			c.Remote.OnClientEvent:Connect(function(...)
+				local parts = {}
+				for i = 1, select("#", ...) do parts[i] = tostring((select(i, ...))) end
+				write("EVENT " .. table.concat(parts, " | "))
+			end)
+		end
+		local ok, line = pcall(function()
+			local root = fn6()
+			return string.format("status=%s house=%s action=%s roomActive=%s room=%s input=%s free=%s busy=%s anchored=%s",
+				tostring(c.LastStatus), tostring(c.House), tostring(c.Action), tostring(c.RoomActive),
+				tostring(c.Room and c.Room.Name), tostring(c.Input and c.Input.Kind),
+				tostring(c.Scene and c.Scene.free()), tostring(c.Busy), tostring(root and root.Anchored))
+		end)
+		if line ~= last and (c.RoomActive or c.Busy) then
+			last = line
+			write(tostring(line))
+		end
+	end
+end)
 
 task.spawn(function()
 	while task.wait(1) do
