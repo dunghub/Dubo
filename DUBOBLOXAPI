@@ -2896,15 +2896,14 @@ local DuboUI = LoadDuboUI()
 					Ghosts = setmetatable({}, { __mode = "k" }),
 					ScannedAt = 0,
 					Owns = function(arg)
-						-- kiem tra giong BringEnemy cua KasumiHub: isnetworkowner khong bao true thi xet tiep ReceiveAge
 						if type(isnetworkowner) == "function" then
 							local ok, result = pcall(isnetworkowner, arg)
-							if ok and result == true then
-								return not arg.Anchored
+							if ok then
+								return result == true
 							end
 						end
 
-						return arg.ReceiveAge == 0 and not arg.Anchored
+						return arg.ReceiveAge == 0
 					end,
 					Radius = function(arg)
 						local localPlayer = game:GetService("Players").LocalPlayer
@@ -3688,94 +3687,752 @@ local DuboUI = LoadDuboUI()
 					end
 				end
 
-				BossTracker.Release = function()
-					for k, v in BossTracker.Held do
-						local humanoid = k:FindFirstChildOfClass("Humanoid")
+				-- ===== GOM QUAI: ham BringEnemy lay nguyen tu KasumiHub =====
+				BossTracker.Kasumi = (function()
+					local _G = {}
+					local _B, PosMon = true, nil
+					local n8, n9 = 0, 0
+					local tbl3 = {}
+					local plr = game:GetService("Players").LocalPlayer
+					local index = {
+						Priority = { Blocked = function() return false end },
+						Alive = function(model)
+							local humanoid = model and model:FindFirstChildOfClass("Humanoid")
+							return humanoid ~= nil and humanoid.Health > 0
+						end,
+					}
 
-						if humanoid then
-							humanoid.WalkSpeed = v.Speed
+					local function __geniter(f, s, var)
+						local c = coroutine.wrap(function(a, b, v)
+							coroutine.yield()
+
+							for k, v2, v3, v4, v5, v6, v7, v8 in a, b, v do
+								coroutine.yield(true, k, v2, v3, v4, v5, v6, v7, v8)
+							end
+						end)
+
+						c(f, s, var)
+						return c
+					end
+
+					local BringEnemy = function(arg2, arg3)
+						local state = 1
+						local n10, n11, position, v22, n12, character, flag7, now, bringRange, mobM, v23, v24, v25, n13, v26, v27
+						local humanoid, humanoidRootPart, dutditattach, magnitude, flag8, flag9, n14, flag10, attribute, attribute2, v28, v29, dutditaglin, attribute3, tbl5, walkSpeed
+						local jumpPower, autoRotate, platformStand, v30, v31, v32, v33, dutditaglin2, attribute4, v34, v35
+
+						while true do
+							if state <= 21 then
+								if state == 1 then
+									position = arg2
+									v22 = arg3
+
+									if not _B then
+										state = 2
+										continue
+									end
+
+									if index.Priority.Blocked() then
+										return
+									else
+										state = 2
+									end
+								elseif state == 2 then
+									character = plr.Character
+
+									if character then
+										character = plr.Character:FindFirstChild("HumanoidRootPart")
+
+										if position then
+											state = 3
+											continue
+										end
+									elseif position then
+										state = 3
+										continue
+									end
+
+									position = PosMon
+									state = 3
+								elseif state == 3 then
+									if typeof(position) ~= "CFrame" then
+										state = 4
+										continue
+									end
+									position = position.Position
+									state = 4
+								elseif state == 4 then
+									flag7 = typeof(position) == "Vector3"
+									if not flag7 then
+										state = 5
+										continue
+									end
+
+									if character then
+										flag7 = Vector2.new(
+											character.Position.X - position.X,
+											character.Position.Z - position.Z
+										).Magnitude > 60
+										if flag7 then
+											state = 5
+											continue
+										end
+										local abs = math.abs
+										local y = character.Position.Y
+										local y2 = position.Y
+
+										flag7 = abs(y - y2) > 120
+
+										state = 5
+									else
+										flag7 = character
+										state = 5
+									end
+								elseif state == 5 then
+									if not _B then
+										state = 40
+										continue
+									end
+
+									if flag7 then
+										state = 40
+										continue
+									end
+
+									if not index.Alive(plr.Character) then
+										return
+									end
+
+									if typeof(position) ~= "Vector3" then
+										return
+									end
+
+									if not character then
+										return
+									end
+
+									now = tick()
+									if now - n9 < 0.2 then
+										return
+									end
+									n9 = now
+									if not sethiddenproperty then
+										state = 6
+										continue
+									end
+
+									if not (now - n8 >= 1) then
+										state = 6
+										continue
+									end
+									n8 = now
+									pcall(sethiddenproperty, plr, "SimulationRadius", 2000)
+									state = 6
+								elseif state == 6 then
+									bringRange = _G.BringRange
+									mobM = _G.MobM
+									v23, v24, v25 = ipairs(workspace.Enemies:GetChildren())
+
+									if bringRange then
+										if mobM then
+											state = 7
+											continue
+										end
+									else
+										bringRange = 0
+										if mobM then
+											state = 7
+											continue
+										end
+									end
+
+									mobM = 0
+									state = 7
+								elseif state == 7 then
+									n13 = 0
+									v26 = __geniter(v23, v24, v25)
+									state = 8
+								elseif state == 8 then
+									local t389_215_d1_1 = table.pack(v26())
+
+									if not t389_215_d1_1[1] then
+										return
+									end
+
+									v27 = t389_215_d1_1[3]
+									state = 9
+								elseif state == 9 then
+									humanoid = v27:FindFirstChildOfClass("Humanoid")
+									humanoidRootPart = v27:FindFirstChild("HumanoidRootPart")
+
+									if not humanoid then
+										state = 39
+									else
+										if not humanoidRootPart then
+											state = 39
+											continue
+										end
+										dutditattach = humanoidRootPart:FindFirstChild("dutditattach")
+										magnitude = (humanoidRootPart.Position - position).Magnitude
+										flag8 = humanoid.Health <= 0
+										local attribute5 = v27:GetAttribute("BringIgnoreUntil")
+
+										if attribute5 then
+											flag9 = now < attribute5
+											if flag9 then
+												state = 10
+												continue
+											end
+										end
+
+										if tbl3[v27.Name] then
+											if dutditattach then
+												state = 37
+												continue
+											end
+
+											local v36 = table.pack(v26())
+
+											if not v36[1] then
+												return
+											end
+
+											v27 = v36[3]
+											state = 9
+										elseif v22 then
+											flag9 = not v22[v27.Name]
+											state = 10
+										else
+											flag9 = v22
+											state = 10
+										end
+									end
+								elseif state == 10 then
+									if flag9 then
+										if dutditattach then
+											state = 37
+											continue
+										end
+
+										local v36 = table.pack(v26())
+
+										if not v36[1] then
+											return
+										end
+
+										v27 = v36[3]
+										state = 9
+									else
+										if flag8 then
+											if not dutditattach then
+												state = 8
+												continue
+											end
+										elseif not (bringRange < magnitude) then
+											if not (mobM <= n13) then
+												flag10 = humanoidRootPart.ReceiveAge == 0
+												if not flag10 then
+													state = 11
+													continue
+												end
+												flag10 = not humanoidRootPart.Anchored
+												state = 11
+												continue
+											elseif not dutditattach then
+												state = 8
+												continue
+											end
+										elseif not dutditattach then
+											state = 8
+											continue
+										end
+
+										state = 36
+									end
+								elseif state == 11 then
+									if not isnetworkowner then
+										state = 12
+										continue
+									end
+									local ok, result = pcall(isnetworkowner, humanoidRootPart)
+									if not ok then
+										state = 12
+										continue
+									end
+
+									if result ~= true then
+										state = 12
+										continue
+									end
+
+									if not humanoidRootPart.Anchored then
+										state = 14
+									else
+										state = 13
+									end
+								elseif state == 12 then
+									if flag10 then
+										state = 14
+									else
+										state = 13
+									end
+								elseif state == 13 then
+									if not dutditattach then
+										state = 8
+										continue
+									end
+									dutditattach:Destroy()
+									local v36 = table.pack(v26())
+
+									if not v36[1] then
+										return
+									end
+
+									v27 = v36[3]
+									state = 9
+								elseif state == 14 then
+									if not dutditattach then
+										state = 24
+										continue
+									end
+									attribute = dutditattach:GetAttribute("BringHp")
+									attribute2 = dutditattach:GetAttribute("BringSince")
+									if attribute2 then
+										state = 15
+										continue
+									end
+									attribute2 = now
+									state = 15
+								elseif state == 15 then
+									if attribute then
+										if humanoid.Health < attribute then
+											state = 23
+											continue
+										end
+
+										if not (magnitude > 12) then
+											if now - attribute2 >= 5 then
+												state = 16
+												continue
+											end
+										elseif not (now - attribute2 >= 3) then
+											if now - attribute2 >= 5 then
+												state = 16
+												continue
+											end
+										else
+											state = 16
+											continue
+										end
+
+										n13 += 1
+										local v36, v37, v38 = ipairs(v27:GetChildren())
+										v28 = __geniter(v36, v37, v38)
+										state = 17
+									else
+										state = 23
+									end
+								elseif state == 16 then
+									v27:SetAttribute("BringIgnoreUntil", now + 5)
+
+									state = 36
+								elseif state == 17 then
+									local v36 = table.pack(v28())
+
+									if v36[1] then
+										v29 = v36[3]
+										state = 18
+									else
+										state = 19
+									end
+								elseif state == 18 then
+									if not v29:IsA("BasePart") then
+										state = 17
+										continue
+									end
+
+									if not v29.CanCollide or v29.Name == "HumanoidRootPart" then
+										state = 17
+										continue
+									end
+									v29.CanCollide = false
+									local v36 = table.pack(v28())
+
+									if v36[1] then
+										v29 = v36[3]
+										state = 18
+									else
+										state = 19
+									end
+								elseif state == 19 then
+									humanoid.WalkSpeed = 0
+									humanoid.JumpPower = 0
+									humanoid.AutoRotate = false
+									if humanoid.PlatformStand then
+										state = 20
+										continue
+									end
+									humanoid.PlatformStand = true
+									state = 20
+								elseif state == 20 then
+									humanoidRootPart.AssemblyLinearVelocity = Vector3.zero
+									humanoidRootPart.AssemblyAngularVelocity = Vector3.zero
+
+									if dutditattach:FindFirstChild("dutditaglin") then
+										dutditaglin = dutditattach:FindFirstChild("dutditaglin")
+										if not dutditaglin then
+											state = 22
+											continue
+										end
+										attribute3 = dutditattach:GetAttribute("SavedOffset")
+										if attribute3 then
+											state = 21
+											continue
+										end
+										attribute3 = Vector3.zero
+										state = 21
+									else
+										local alignPosition = Instance.new("AlignPosition")
+										local oneAttachment = Enum.PositionAlignmentMode.OneAttachment
+										local position2 = position + dutditattach:GetAttribute("SavedOffset")
+										alignPosition.Name = "dutditaglin"
+										alignPosition.Attachment0 = dutditattach
+										alignPosition.Mode = oneAttachment
+										alignPosition.MaxForce = 1000000
+										alignPosition.MaxVelocity = 250
+										alignPosition.Responsiveness = 40
+										alignPosition.Position = position2
+										alignPosition.Parent = dutditattach
+										local alignOrientation = Instance.new("AlignOrientation")
+										local oneAttachment2 = Enum.OrientationAlignmentMode.OneAttachment
+										local cframe = CFrame.new()
+										alignOrientation.Name = "dutditorient"
+										alignOrientation.Attachment0 = dutditattach
+										alignOrientation.Mode = oneAttachment2
+										alignOrientation.MaxTorque = 1000000
+										alignOrientation.Responsiveness = 40
+										alignOrientation.CFrame = cframe
+										alignOrientation.Parent = dutditattach
+										state = 22
+									end
+								elseif state == 21 then
+									local position2 = position + attribute3
+									if not ((dutditaglin.Position - position2).Magnitude > 0.1) then
+										state = 22
+										continue
+									end
+									dutditaglin.Position = position2
+									state = 22
+								end
+							elseif state == 22 then
+								state = 35
+							elseif state == 23 then
+								dutditattach:SetAttribute("BringHp", humanoid.Health)
+								dutditattach:SetAttribute("BringSince", now)
+								state = 24
+							elseif state == 24 then
+								n13 += 1
+								if dutditattach then
+									state = 28
+									continue
+								end
+								tbl5 = {}
+								walkSpeed = humanoid.WalkSpeed
+								jumpPower = humanoid.JumpPower
+								autoRotate = humanoid.AutoRotate
+								platformStand = humanoid.PlatformStand
+								local v36, v37, v38 = ipairs(v27:GetChildren())
+								v30 = __geniter(v36, v37, v38)
+								state = 25
+							elseif state == 25 then
+								local t267_477_d1_1 = table.pack(v30())
+
+								if t267_477_d1_1[1] then
+									v31 = t267_477_d1_1[3]
+									state = 26
+								else
+									state = 27
+								end
+							elseif state == 26 then
+								if not v31:IsA("BasePart") then
+									state = 25
+									continue
+								end
+								tbl5[v31] = v31.CanCollide
+								local v36 = table.pack(v30())
+
+								if v36[1] then
+									v31 = v36[3]
+									state = 26
+								else
+									state = 27
+								end
+							elseif state == 27 then
+								dutditattach = Instance.new("Attachment")
+								dutditattach.Name = "dutditattach"
+								dutditattach.Parent = humanoidRootPart
+								local random = math.random
+								dutditattach:SetAttribute("SavedOffset", Vector3.new(math.random(-3, 3), 0, random(-3, 3)))
+								dutditattach:SetAttribute("BringHp", humanoid.Health)
+								dutditattach:SetAttribute("BringSince", now)
+								local destroying = dutditattach.Destroying
+								local v36 = destroying
+								local connect = destroying.Connect
+
+								local function fn15()
+									if humanoid.Parent and humanoid.Health > 0 then
+										humanoid.WalkSpeed = walkSpeed
+										humanoid.JumpPower = jumpPower
+										humanoid.AutoRotate = autoRotate
+										humanoid.PlatformStand = platformStand
+									end
+
+									for k, v37 in pairs(tbl5) do
+										if k.Parent then
+											k.CanCollide = v37
+										end
+									end
+								end
+
+								connect(v36, fn15)
+								state = 28
+							elseif state == 28 then
+								local v36, v37, v38 = ipairs(v27:GetChildren())
+								v32 = __geniter(v36, v37, v38)
+								state = 29
+							elseif state == 29 then
+								local t218_576_d1_1 = table.pack(v32())
+
+								if t218_576_d1_1[1] then
+									v33 = t218_576_d1_1[3]
+									state = 30
+								else
+									state = 31
+								end
+							elseif state == 30 then
+								if not v33:IsA("BasePart") then
+									state = 29
+									continue
+								end
+
+								if not v33.CanCollide or v33.Name == "HumanoidRootPart" then
+									state = 29
+									continue
+								end
+								v33.CanCollide = false
+								local v36 = table.pack(v32())
+
+								if v36[1] then
+									v33 = v36[3]
+									state = 30
+								else
+									state = 31
+								end
+							elseif state == 31 then
+								humanoid.WalkSpeed = 0
+								humanoid.JumpPower = 0
+								humanoid.AutoRotate = false
+								if humanoid.PlatformStand then
+									state = 32
+									continue
+								end
+								humanoid.PlatformStand = true
+								state = 32
+							elseif state == 32 then
+								humanoidRootPart.AssemblyLinearVelocity = Vector3.zero
+								humanoidRootPart.AssemblyAngularVelocity = Vector3.zero
+
+								if dutditattach:FindFirstChild("dutditaglin") then
+									dutditaglin2 = dutditattach:FindFirstChild("dutditaglin")
+									if not dutditaglin2 then
+										state = 34
+										continue
+									end
+									attribute4 = dutditattach:GetAttribute("SavedOffset")
+									if attribute4 then
+										state = 33
+										continue
+									end
+									attribute4 = Vector3.zero
+									state = 33
+								else
+									local alignPosition = Instance.new("AlignPosition")
+									local oneAttachment = Enum.PositionAlignmentMode.OneAttachment
+									local position2 = position + dutditattach:GetAttribute("SavedOffset")
+									alignPosition.Name = "dutditaglin"
+									alignPosition.Attachment0 = dutditattach
+									alignPosition.Mode = oneAttachment
+									alignPosition.MaxForce = 1000000
+									alignPosition.MaxVelocity = 250
+									alignPosition.Responsiveness = 40
+									alignPosition.Position = position2
+									alignPosition.Parent = dutditattach
+									local alignOrientation = Instance.new("AlignOrientation")
+									local oneAttachment2 = Enum.OrientationAlignmentMode.OneAttachment
+									local cframe = CFrame.new()
+									alignOrientation.Name = "dutditorient"
+									alignOrientation.Attachment0 = dutditattach
+									alignOrientation.Mode = oneAttachment2
+									alignOrientation.MaxTorque = 1000000
+									alignOrientation.Responsiveness = 40
+									alignOrientation.CFrame = cframe
+									alignOrientation.Parent = dutditattach
+									state = 34
+								end
+							elseif state == 33 then
+								local position2 = position + attribute4
+								if not ((dutditaglin2.Position - position2).Magnitude > 0.1) then
+									state = 34
+									continue
+								end
+								dutditaglin2.Position = position2
+								state = 34
+							elseif state == 34 then
+								state = 35
+							elseif state == 35 then
+								local v36 = table.pack(v26())
+
+								if not v36[1] then
+									return
+								end
+
+								v27 = v36[3]
+								state = 9
+							elseif state == 36 then
+								dutditattach:Destroy()
+								state = 38
+							elseif state == 37 then
+								dutditattach:Destroy()
+								state = 38
+							elseif state == 38 then
+								state = 39
+							elseif state == 39 then
+								local v36 = table.pack(v26())
+
+								if not v36[1] then
+									return
+								end
+
+								v27 = v36[3]
+								state = 9
+							elseif state == 40 then
+								local v36, v37, v38 = ipairs(workspace.Enemies:GetChildren())
+								v34 = __geniter(v36, v37, v38)
+								state = 41
+							elseif state == 41 then
+								local v36 = table.pack(v34())
+
+								if not v36[1] then
+									return
+								end
+
+								v35 = v36[3]
+								state = 42
+							elseif state == 42 then
+								local humanoidRootPart2 = v35:FindFirstChild("HumanoidRootPart")
+
+								if humanoidRootPart2 then
+									local dutditattach2 = humanoidRootPart2:FindFirstChild("dutditattach")
+									if not dutditattach2 then
+										state = 41
+										continue
+									end
+									dutditattach2:Destroy()
+									local v36 = table.pack(v34())
+
+									if not v36[1] then
+										return
+									end
+
+									v35 = v36[3]
+									state = 42
+								else
+									state = 41
+								end
+							end
 						end
 					end
 
-					table.clear(BossTracker.Held)
+					-- noi voi cai dat Bring Mobs cua DUBO
+					return function(position, names, enabled, range, count)
+						_B, _G.BringRange, _G.MobM = enabled, range, count
+						table.clear(tbl3)
+						tbl3.Krampus = true
+						for _, enemy in workspace.Enemies:GetChildren() do
+							local humanoid = enemy:FindFirstChildOfClass("Humanoid")
+							if humanoid and humanoid.DisplayName:find("Boss") then
+								tbl3[enemy.Name] = true
+							end
+						end
+						BringEnemy(position, names)
+					end
+				end)()
+
+				BossTracker.SteppedAt = 0
+
+				BossTracker.Release = function()
+					-- xoa dutditattach thi su kien Destroying tu tra lai toc do / va cham cho quai
+					local enemies = workspace:FindFirstChild("Enemies")
+					if enemies then
+						for _, enemy in enemies:GetChildren() do
+							local root = enemy:FindFirstChild("HumanoidRootPart")
+							local attach = root and root:FindFirstChild("dutditattach")
+							if attach then
+								attach:Destroy()
+							end
+						end
+					end
+					BossTracker.Lock = nil
 					BossTracker.Mobs = {}
 					BossTracker.Center = nil
 					BossTracker.Focus = nil
 				end
 
 				BossTracker.Step = function(arg, arg2)
-					if arg then
-						if tbl11.Enabled then
-							BossTracker.SteppedAt = os.clock()
-							local cframe
-
-							if BossTracker.Center then
-								cframe = CFrame.new(BossTracker.Center)
-							else
-								cframe = arg
-							end
-
-							local character = game:GetService("Players").LocalPlayer.Character
-
-							if character then
-								local humanoidRootPart = character:FindFirstChild("HumanoidRootPart")
-
-								if humanoidRootPart then
-									if (humanoidRootPart.Position - cframe.Position).Magnitude > 150 then
-										BossTracker.Release()
-										return
-									end
-									local scannedAt = BossTracker.ScannedAt
-
-									if os.clock() - scannedAt > 0.3 then
-										BossTracker.Scan(arg, arg2)
-									end
-
-									local n2 = os.clock() * 25
-									local n3 = 6.2831853071795862 / math.max(#BossTracker.Mobs, 1)
-
-									for k, v24 in BossTracker.Mobs do
-										local n6 = n2 + k * n3
-										local hold = BossTracker.Hold
-										local v25, v26, v27, v28, v29, v30
-
-										if BossTracker.Focus then
-											local v34 = n6
-											local v35 = hold
-
-											if v24 == BossTracker.Focus then
-												v29 = v35
-												v30 = cframe
-											else
-												local n7 = cframe + Vector3.new(math.cos(v34) * 8, 0, math.sin(v34) * 8)
-												v29 = v35
-												v30 = n7
-											end
-										else
-											v29 = hold
-											v30 = cframe
-										end
-
-										v29(v24, v30)
-									end
-
-									return
-								end
-							end
-
-							BossTracker.Release()
-							return
-						end
-
+					if not tbl11.Enabled then
 						BossTracker.Release()
 						return
 					end
-
-					-- khong co muc tieu: chi tha khi 1 giay khong ai gom
-					if os.clock() - (BossTracker.SteppedAt or 0) > 1 then
-						BossTracker.Release()
+					-- khong co muc tieu: de vong lap ben duoi tu tha, khong pha gom cua cho khac dang chay
+					if not arg then
+						return
 					end
+					if tbl11.SkipPlayers and not BossTracker.Center and BossTracker.PlayerNear(arg.Position) then
+						BossTracker.Release()
+						return
+					end
+					BossTracker.SteppedAt = os.clock()
+					local position = BossTracker.Center or arg.Position
+					-- diem gom duoc tinh lai tu vi tri quai moi luot, nen phai giu do cao cu
+					local lock = BossTracker.Lock
+					if not lock or lock.Name ~= arg2 or (Vector2.new(position.X, position.Z) - lock.Flat).Magnitude > 100 then
+						lock = { Name = arg2, Flat = Vector2.new(position.X, position.Z), Y = position.Y }
+						BossTracker.Lock = lock
+					end
+					lock.Y = math.max(lock.Y, position.Y)
+					position = Vector3.new(position.X, lock.Y, position.Z)
+					local names = not tbl11.AnyMob and { [arg2 or ""] = true } or nil
+					BossTracker.Kasumi(position, names, true, tbl11.Radius, tbl11.Count)
+
+					local mobs = {}
+					for _, enemy in workspace.Enemies:GetChildren() do
+						local root = enemy:FindFirstChild("HumanoidRootPart")
+						local humanoid = enemy:FindFirstChildOfClass("Humanoid")
+						if root and humanoid and humanoid.Health > 0 and root:FindFirstChild("dutditattach") then
+							table.insert(mobs, enemy)
+						end
+					end
+					BossTracker.Mobs = mobs
 				end
+
+				task.spawn(function()
+					while task.wait(0.5) do
+						if BossTracker.SteppedAt > 0 and os.clock() - BossTracker.SteppedAt > 1 then
+							BossTracker.SteppedAt = 0
+							BossTracker.Release()
+						end
+					end
+				end)
 
 				local tbl23
 
