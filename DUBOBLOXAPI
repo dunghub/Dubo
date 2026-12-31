@@ -2896,14 +2896,15 @@ local DuboUI = LoadDuboUI()
 					Ghosts = setmetatable({}, { __mode = "k" }),
 					ScannedAt = 0,
 					Owns = function(arg)
+						-- kiem tra giong BringEnemy cua KasumiHub: isnetworkowner khong bao true thi xet tiep ReceiveAge
 						if type(isnetworkowner) == "function" then
 							local ok, result = pcall(isnetworkowner, arg)
-							if ok then
-								return result == true
+							if ok and result == true then
+								return not arg.Anchored
 							end
 						end
 
-						return arg.ReceiveAge == 0
+						return arg.ReceiveAge == 0 and not arg.Anchored
 					end,
 					Radius = function(arg)
 						local localPlayer = game:GetService("Players").LocalPlayer
@@ -3705,6 +3706,7 @@ local DuboUI = LoadDuboUI()
 				BossTracker.Step = function(arg, arg2)
 					if arg then
 						if tbl11.Enabled then
+							BossTracker.SteppedAt = os.clock()
 							local cframe
 
 							if BossTracker.Center then
@@ -3769,7 +3771,10 @@ local DuboUI = LoadDuboUI()
 						return
 					end
 
-					BossTracker.Release()
+					-- khong co muc tieu: chi tha khi 1 giay khong ai gom
+					if os.clock() - (BossTracker.SteppedAt or 0) > 1 then
+						BossTracker.Release()
+					end
 				end
 
 				local tbl23
