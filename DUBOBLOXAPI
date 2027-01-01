@@ -58031,7 +58031,9 @@ _G.TargetBoatOwner = "My Boat"
 				lair3.Boat = v26
 
 				if v26 then
-					if t1113.Driving(v26) then
+					local driverSeat = v26:FindFirstChild("VehicleSeat")
+local _, rider = lair3.Body()
+if driverSeat and rider and (HubCore.SeatOf(rider) == driverSeat or t1113.Driving(v26)) then
 						lair3.Cruise(v26)
 						return
 					end
@@ -58053,210 +58055,51 @@ _G.TargetBoatOwner = "My Boat"
 				lair3.BoughtAt = tick()
 			end
 
-			lair3.Cruise = function(arg2)
-				lair3.Say("Lái thuyền tìm hang ở Danger 6")
-				lair3.SailAt = lair3.SailAt or 1
-				local fleeTo = lair3.SailSpots[lair3.SailAt]
-
-				if ((arg2:GetPivot().Position - fleeTo) * Vector3.new(1, 0, 1)).Magnitude < 300 then
-					lair3.SailAt = lair3.SailAt % #lair3.SailSpots + 1
-					fleeTo = lair3.SailSpots[lair3.SailAt]
+-- Lai quanh Danger 6, khong danh quai: giu thuyen o tren cao va tu dich chuyen ghe lai
+lair3.Cruise = function(boat)
+	local seat = boat:FindFirstChild("VehicleSeat")
+	if not seat then return end
+	lair3.Say("Lái thuyền quanh Danger 6 chờ đảo")
+	lair3.CruiseBoat, lair3.CruiseBeat = boat, os.clock()
+	if lair3.CruiseLink then return end
+	HubCore.KasumiDriveStop()
+	lair3.SailAt = lair3.SailAt or 1
+	local noclip, checked = {}, 0
+	lair3.CruiseLink = game:GetService("RunService").Heartbeat:Connect(function(dt)
+		local current = lair3.CruiseBoat
+		local driver = current and current:FindFirstChild("VehicleSeat")
+		local character = plr.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if not (_G.AutoLair and _G.AutoLairSail) or os.clock() - lair3.CruiseBeat > 0.6
+			or not driver or not humanoid or HubCore.SeatOf(humanoid) ~= driver then
+			lair3.CruiseLink:Disconnect()
+			lair3.CruiseLink = nil
+			for part in noclip do part.CanCollide = true end
+			return
+		end
+		if os.clock() - checked > 2 then
+			checked = os.clock()
+			for _, part in current:GetDescendants() do
+				if part:IsA("BasePart") and part.CanCollide then
+					noclip[part] = true
+					part.CanCollide = false
 				end
-
-				local v26 = lair3.Foes(arg2:GetPivot().Position)
-
-				if not (#v26 > 0) then
-					lair3.FleeTo = nil
-				else
-					lair3.Say("Lái né quái biển")
-					local position, unit, v27, n16, n17, n18, n19, v28, exitTo, n20, sin, vector_3, n21, v29, v30, n22
-					local n23, v31, v32, vector_4, now
-
-					if lair3.FleeTo then
-						local fleeAt = lair3.FleeAt
-
-						if os.clock() - fleeAt > 3 then
-							position = arg2:GetPivot().Position
-							unit = ((fleeTo - position) * Vector3.new(1, 0, 1)).Unit
-							v27 = nil
-							n16 = nil
-							n17 = 1
-							n18 = 15
-							n19 = 0 - n17
-
-							while true do
-								n19 += n17
-
-								if not (n19 <= n18) then
-									break
-								end
-
-								v28 = n19
-								exitTo = nil
-
-								while true do
-									n20 = v28 * 3.1415926535897931 / 8
-									sin = math.sin
-									vector_3 = Vector3.new(math.cos(n20), 0, sin(n20))
-									n21 = 1500
-									v29 = __geniter(v26, nil, nil)
-									local t206_211_d1_1 = table.pack(v29())
-
-									if t206_211_d1_1[1] then
-										v30 = t206_211_d1_1[3]
-
-										while true do
-											n22 = (v30 - position) * Vector3.new(1, 0, 1)
-											n21 = math.min(
-												n21,
-												(n22 - vector_3 * math.clamp(n22:Dot(vector_3), 0, 1200)).Magnitude
-													+ math.min((n22 - vector_3 * 1200).Magnitude, 1500) * 0.5
-											)
-											local t218_261_d1_1 = table.pack(v29())
-
-											if t218_261_d1_1[1] then
-												v30 = t218_261_d1_1[3]
-											else
-												break
-											end
-										end
-									end
-
-									n23 = n21 + vector_3:Dot(unit) * 150
-
-									if v27 then
-										if not (v27 < n23) then
-											exitTo = 1
-											break
-										else
-											n16 = position + vector_3 * 1200
-											v27 = n23
-											n19 += n17
-											if n19 <= n18 then
-												v28 = n19
-												continue
-											end
-										end
-									else
-										n16 = position + vector_3 * 1200
-										v27 = n23
-										n19 += n17
-										if n19 <= n18 then
-											v28 = n19
-											continue
-										end
-									end
-
-									break
-								end
-
-								if exitTo == 1 then
-									continue
-								end
-								break
-							end
-
-							v31 = lair3
-							v32 = lair3
-							vector_4 = Vector3.new(n16.X, fleeTo.Y, n16.Z)
-							now = os.clock()
-							v31.FleeTo = vector_4
-							v32.FleeAt = now
-						end
-					else
-						position = arg2:GetPivot().Position
-						unit = ((fleeTo - position) * Vector3.new(1, 0, 1)).Unit
-						v27 = nil
-						n16 = nil
-						n17 = 1
-						n18 = 15
-						n19 = 0 - n17
-
-						while true do
-							n19 += n17
-
-							if not (n19 <= n18) then
-								break
-							end
-
-							v28 = n19
-							exitTo = nil
-
-							while true do
-								n20 = v28 * 3.1415926535897931 / 8
-								sin = math.sin
-								vector_3 = Vector3.new(math.cos(n20), 0, sin(n20))
-								n21 = 1500
-								v29 = __geniter(v26, nil, nil)
-								local t206_211_d1_1 = table.pack(v29())
-
-								if t206_211_d1_1[1] then
-									v30 = t206_211_d1_1[3]
-
-									while true do
-										n22 = (v30 - position) * Vector3.new(1, 0, 1)
-										n21 = math.min(
-											n21,
-											(n22 - vector_3 * math.clamp(n22:Dot(vector_3), 0, 1200)).Magnitude
-												+ math.min((n22 - vector_3 * 1200).Magnitude, 1500) * 0.5
-										)
-										local t218_261_d1_1 = table.pack(v29())
-
-										if t218_261_d1_1[1] then
-											v30 = t218_261_d1_1[3]
-										else
-											break
-										end
-									end
-								end
-
-								n23 = n21 + vector_3:Dot(unit) * 150
-
-								if v27 then
-									if not (v27 < n23) then
-										exitTo = 1
-										break
-									else
-										n16 = position + vector_3 * 1200
-										v27 = n23
-										n19 += n17
-										if n19 <= n18 then
-											v28 = n19
-											continue
-										end
-									end
-								else
-									n16 = position + vector_3 * 1200
-									v27 = n23
-									n19 += n17
-									if n19 <= n18 then
-										v28 = n19
-										continue
-									end
-								end
-
-								break
-							end
-
-							if exitTo == 1 then
-								continue
-							end
-							break
-						end
-
-						v31 = lair3
-						v32 = lair3
-						vector_4 = Vector3.new(n16.X, fleeTo.Y, n16.Z)
-						now = os.clock()
-						v31.FleeTo = vector_4
-						v32.FleeAt = now
-					end
-
-					fleeTo = lair3.FleeTo
-				end
-
-				_tp(CFrame.new(fleeTo), "boat")
 			end
+		end
+		local position = driver.Position
+		local spot = lair3.SailSpots[lair3.SailAt]
+		local flat = (spot - position) * Vector3.new(1, 0, 1)
+		if flat.Magnitude < 300 then
+			lair3.SailAt = lair3.SailAt % #lair3.SailSpots + 1
+			return
+		end
+		local y = position.Y + math.clamp(160 - position.Y, -90 * dt, 90 * dt)
+		local nextPosition = Vector3.new(position.X, y, position.Z) + flat.Unit * math.min(200 * dt, flat.Magnitude)
+		driver.CFrame = CFrame.lookAt(nextPosition, nextPosition + flat.Unit)
+		driver.AssemblyLinearVelocity = Vector3.zero
+		driver.AssemblyAngularVelocity = Vector3.zero
+	end)
+end
 
 			lair3.Crew = function(arg2, arg3)
 				local Players = game:GetService("Players")
