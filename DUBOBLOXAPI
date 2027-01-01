@@ -33201,16 +33201,10 @@ end
 
 -- Bay bang ham bay chinh cua hub (fn34 + fn30, dung Tween Speed trong cai dat)
 local flying, lastMove = false, 0
-local gomMob, gomAnchor = nil, nil
 local function fn8()
 	if flying then
 		flying = false
 		v3(nil)
-	end
-	-- tha quai da gom (tra lai toc do)
-	if gomMob then
-		gomMob, gomAnchor = nil, nil
-		BossTracker.Release()
 	end
 end
 
@@ -33254,39 +33248,26 @@ local function weaponSc(toolTip)
 	end
 end
 
-index.Kill = function(mob, _, stand)
+index.Kill = function(mob, _, stand, height)
 	local part = mob and mob:FindFirstChild("HumanoidRootPart")
 	local root = fn6()
 	if not part or not root or not index.Alive(mob) then return end
 	weaponSc("Melee")
-	-- giu co dinh tren dau quai nhu farm chinh: fn30 bam theo quai, khong nha giua chung
+	-- giu co dinh tren dau quai; vi tri va do cao lay theo logic event truyen vao (toi da 30)
 	local goalPos = typeof(stand) == "CFrame" and stand.Position or part.Position
 	local side = (goalPos - part.Position) * Vector3.new(1, 0, 1)
+	local y = math.min(height or 25, 30)
 	if (root.Position - part.Position).Magnitude > 300 then
-		_tp(CFrame.new(goalPos + Vector3.new(0, tbl8.FarmY, 0)))
+		_tp(CFrame.new(goalPos + Vector3.new(0, y, 0)))
 	else
 		flying, lastMove = true, os.clock()
 		-- boss co cho dung rieng (lech sang ben) thi giu cho do, con lai bam theo quai
 		local target = side.Magnitude > 5 and goalPos or mob
-		fn30(target, { Height = tbl8.FarmY, SmoothTime = 0 })
-	end
-	-- gom quai bang BossTracker cua farm chinh (theo cai dat Bring Mobs), tru boss
-	local targets = { { mob, part } }
-	if side.Magnitude <= 5 and not (t324.Christmas.Arena and mob.Name == t324.Christmas.Arena.BOSS) then
-		if gomMob ~= mob then
-			gomMob, gomAnchor = mob, CFrame.new(part.Position)
-		end
-		pcall(BossTracker.Step, gomAnchor, mob.Name)
-		for _, other in BossTracker.Mobs do
-			local otherRoot = other ~= mob and other:FindFirstChild("HumanoidRootPart")
-			if otherRoot and index.Alive(other) then
-				table.insert(targets, { other, otherRoot })
-			end
-		end
+		fn30(target, { Height = y, SmoothTime = 0 })
 	end
 	if (root.Position - part.Position).Magnitude <= 55 then
 		replicated.Modules.Net["RE/RegisterAttack"]:FireServer(0.1)
-		HubCore.SendHits({}, part, targets)
+		HubCore.SendHits({}, part, { { mob, part } })
 	end
 	task.wait(0.1)
 end
