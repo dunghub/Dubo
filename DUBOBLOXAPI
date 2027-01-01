@@ -75649,6 +75649,10 @@ end)()
 			end
 
 			esp.DrawFrame = function()
+				if os.clock() - (esp.LastDraw or 0) < 1 / 30 then
+					return
+				end
+				esp.LastDraw = os.clock()
 				local Y = player.On
 				local D, T = Y["ESP Box"] or Y["ESP Tracer"] or Y["ESP Health Bar"] or Y["ESP Players"], esp.Drawings
 				for Y in T, nil, nil do
@@ -77257,7 +77261,12 @@ end)()
 			{ "ESP Flowers", "ESP Hoa", "Race V2 and fire flowers" },
 		})
 
-		task.spawn(player.LoadMap)
+		if getgenv().DUBO_LoadAllMap then
+			task.spawn(player.LoadMap)
+		end
+		if not getgenv().DUBO_KeepGraphics then
+			task.spawn(pcall, player.UltraFixLag)
+		end
 
 		do
 			local Players2 = game:GetService("Players")
@@ -80897,7 +80906,7 @@ end)()
 
 			SharkHunter.SeaEvent = Window:AddTab({ Name = "Sea" }):AddSubTab("Event")
 			SharkHunter.Ui.Boat =
-				SharkHunter.SeaEvent:AddSection({ Name = "Boat", Desc = "Speed, rough sea, repair", Icon = "globe" })
+				SharkHunter.SeaEvent:AddSection({ Name = "Boat", Desc = "Rough sea, repair", Icon = "globe" })
 			SharkHunter.SharkSpot = Vector3.new(10266.9, -2157.7, 9630.9)
 			SharkHunter.SharkUpgrades =
 				{ { Belt = 2, Cost = 2000 }, { Belt = 5, Cost = 3000 }, { Belt = 8, Cost = 5000 } }
@@ -81307,25 +81316,7 @@ end)()
 				n4 = v + n2
 			end
 
-			DUBOHUB.Add(SharkHunter.Ui.Boat, "Slider", {
-				Name = "Boost Speed",
-				Vietnamese = "Tốc Độ Tăng Tốc Thuyền",
-				Flag = "ZHuntBoatSpeed",
-				Min = 100,
-				Max = 500,
-				Step = 10,
-				Default = 250,
-				Callback = hunt.Set(tbl21, "SpeedValue"),
-			})
 
-			DUBOHUB.Add(SharkHunter.Ui.Boat, "Toggle", {
-				Name = "Boat Speed Boost",
-				Vietnamese = "Tăng Tốc Thuyền",
-				Desc = "Your boat sails at the set speed",
-				Flag = "ZHuntBoatBoost",
-				Default = false,
-				Callback = SharkHunter.BoatToggle("Speed"),
-			})
 
 			DUBOHUB.Add(SharkHunter.Ui.Boat, "Toggle", {
 				Name = "Escape Rough Sea",
@@ -95713,17 +95704,6 @@ end)()
 				Window.Notify({ Title = "Hop Server", Content = HopState.Status or "Idle" })
 			end)
 
-			DUBOHUB.Button(v20, "Open Hop Script", "Mở Hop Script", "DUBO Hop Boss window", function()
-				task.spawn(function()
-					local ok, result = pcall(function()
-						loadstring(game:HttpGet("https://nighthub.site/HopScript.lua"))()
-					end)
-
-					if not ok then
-						DUBOHUB.Notify("Hop Script", tostring(result))
-					end
-				end)
-			end)
 
 			DUBOHUB.Add(v20, "Slider", {
 				Name = "Servers Per Hop",
@@ -96499,16 +96479,7 @@ end)()
 						Transparency = 1,
 						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 					}, Frame)
-					local StrokeRainbow = make("UIGradient", { Color = ColorSequence.new({
-							ColorSequenceKeypoint.new(0.00, Color3.fromRGB(255, 55, 95)),
-							ColorSequenceKeypoint.new(0.17, Color3.fromRGB(255, 170, 55)),
-							ColorSequenceKeypoint.new(0.34, Color3.fromRGB(245, 245, 70)),
-							ColorSequenceKeypoint.new(0.51, Color3.fromRGB(65, 235, 125)),
-							ColorSequenceKeypoint.new(0.68, Color3.fromRGB(55, 175, 255)),
-							ColorSequenceKeypoint.new(0.85, Color3.fromRGB(165, 85, 255)),
-							ColorSequenceKeypoint.new(1.00, Color3.fromRGB(255, 55, 95)),
-						}), Rotation = 0 }, UIStroke)
-					TweenService:Create(StrokeRainbow, TweenInfo.new(6, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1), { Rotation = 360 }):Play()
+					local StrokeRainbow = make("UIGradient", { Color = ColorSequence.new(Color3.fromRGB(120, 90, 255), Color3.fromRGB(190, 160, 255)), Rotation = 0 }, UIStroke)
 
 					local v19 = tbl45.Group(Frame, "Compact")
 
@@ -96540,16 +96511,7 @@ end)()
 					}, v21)
 
 					make("UICorner", { CornerRadius = UDim.new(0, 16 * scale) }, Frame2)
-					local TileRainbow = make("UIGradient", { Color = ColorSequence.new({
-							ColorSequenceKeypoint.new(0.00, Color3.fromRGB(255, 55, 95)),
-							ColorSequenceKeypoint.new(0.17, Color3.fromRGB(255, 170, 55)),
-							ColorSequenceKeypoint.new(0.34, Color3.fromRGB(245, 245, 70)),
-							ColorSequenceKeypoint.new(0.51, Color3.fromRGB(65, 235, 125)),
-							ColorSequenceKeypoint.new(0.68, Color3.fromRGB(55, 175, 255)),
-							ColorSequenceKeypoint.new(0.85, Color3.fromRGB(165, 85, 255)),
-							ColorSequenceKeypoint.new(1.00, Color3.fromRGB(255, 55, 95)),
-						}), Rotation = 35 }, Frame2)
-					TweenService:Create(TileRainbow, TweenInfo.new(8, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1), { Rotation = 395 }):Play()
+					local TileRainbow = make("UIGradient", { Color = ColorSequence.new(Color3.fromRGB(120, 90, 255), Color3.fromRGB(190, 160, 255)), Rotation = 35 }, Frame2)
 
 					local ImageLabel2 = make("ImageLabel", {
 						AnchorPoint = Vector2.new(0.5, 0.5),
@@ -100304,8 +100266,6 @@ end)()
 			end)
 
 			AnnouncementPoll.Load()
-			task.spawn(BannerHttp.Loop, AnnouncementPoll.Poll)
-			task.spawn(BannerHttp.Loop, RemoteReload.Poll)
 		end
 
 		ui.Settings = Window:AddTab({ Name = "Settings", Desc = "Weapon, language, support", Icon = "settings" })
