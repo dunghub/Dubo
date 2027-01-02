@@ -1,2 +1,1 @@
-script_key="PASTE-YOUR-KEY-HERE";
-loadstring(game:HttpGet("https://vampauth.com/v1/loaders/ea02128d22d4411d1c6b6200757d75c4.lua"))()
+loadstring(game:HttpGet("https://vampauth.com/v1/loaders/d61bcabbe404387709f32f31819f6fa4.lua"))()
